@@ -220,12 +220,12 @@ button {
 }
 
 
-.sidebar-close {
+.btn.sidebar-close {
   display: none;
 }
 
 @media (max-width: 1024px) {
-  .sidebar-close {
+  .btn.sidebar-close {
     display: inline-flex;
     margin-left: auto;
   }

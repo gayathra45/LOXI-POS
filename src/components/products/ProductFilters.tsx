@@ -27,6 +27,8 @@ export function ProductFilters({
           <path d="M21 21l-4.3-4.3" />
         </svg>
         <input
+          id="product-search"
+          name="search"
           className="input"
           type="search"
           aria-label="Search products by name or SKU"
@@ -36,6 +38,8 @@ export function ProductFilters({
         />
       </div>
       <select
+        id="product-category"
+        name="category"
         className="select"
         aria-label="Filter by category"
         value={filters.category}
@@ -49,6 +53,8 @@ export function ProductFilters({
         ))}
       </select>
       <select
+        id="product-status"
+        name="status"
         className="select"
         aria-label="Filter by status"
         value={filters.status}
