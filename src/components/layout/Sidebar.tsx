@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 function LogoMark() {
   return (
@@ -33,6 +33,15 @@ const NAV: NavLink[] = [
 export function Sidebar() {
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <>
       <header className="mobile-bar">
@@ -61,6 +70,16 @@ export function Sidebar() {
           <span>
             Loxi<em>POS</em>
           </span>
+          <button
+            type="button"
+            className="btn btn--ghost btn--icon sidebar-close"
+            aria-label="Close navigation menu"
+            onClick={() => setOpen(false)}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </div>
         <nav className="nav" aria-label="Main navigation">
           {NAV.map((item) => (
@@ -87,3 +106,4 @@ export function Sidebar() {
     </>
   );
 }
+

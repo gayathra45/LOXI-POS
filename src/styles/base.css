@@ -8,6 +8,12 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -187,12 +193,14 @@ button {
 
   .sidebar {
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
-    box-shadow: var(--shadow-lg);
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
   }
 
   .sidebar.is-open {
     transform: translateX(0);
+    visibility: visible;
+    box-shadow: var(--shadow-lg);
   }
 
   .sidebar-backdrop.is-open {
@@ -208,5 +216,17 @@ button {
   * {
     transition: none !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+
+.sidebar-close {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .sidebar-close {
+    display: inline-flex;
+    margin-left: auto;
   }
 }

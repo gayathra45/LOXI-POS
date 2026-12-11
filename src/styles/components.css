@@ -218,6 +218,8 @@
 
 /* ---------- Table ---------- */
 .table-card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -263,10 +265,12 @@
 }
 
 .table .is-numeric {
+  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 .table .is-mono {
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
@@ -531,10 +535,13 @@
 }
 
 /* ---------- Responsive ---------- */
-@media (max-width: 768px) {
+@media (max-width: 600px) {
   .stats {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 768px) {
   .search {
     max-width: none;
     flex-basis: 100%;
@@ -565,3 +572,4 @@
     flex: 1;
   }
 }
+
