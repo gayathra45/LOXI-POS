@@ -11,3 +11,4 @@ interface BadgeProps {
 export function Badge({ tone, dot = false, children }: BadgeProps) {
   return <span className={`badge badge--${tone}${dot ? " badge--dot" : ""}`}>{children}</span>;
 }
+

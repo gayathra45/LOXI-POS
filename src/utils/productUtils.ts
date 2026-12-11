@@ -109,3 +109,4 @@ export function getPageItems(page: number, totalPages: number): PageItem[] {
   items.push(totalPages);
   return items;
 }
+

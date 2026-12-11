@@ -13,7 +13,8 @@ export interface ValidationContext {
 
 type Validator = (value: string, ctx: ValidationContext) => string | undefined;
 
-const validators: { [K in keyof ProductInput]: Validator } = {
+/** Fields without an entry here are treated as optional free-form values. */
+const validators: { [K in keyof ProductInput]?: Validator } = {
   name: (v) => (v.trim() === "" ? "Name is required" : undefined),
   sku: (v, ctx) => {
     const sku = v.trim().toLowerCase();
@@ -45,7 +46,7 @@ export function validateField(
   value: string,
   ctx: ValidationContext,
 ): string | undefined {
-  return validators[name](value, ctx);
+  return validators[name]?.(value, ctx);
 }
 
 export function validateForm(values: FormValues, ctx: ValidationContext): FormErrors {
@@ -56,3 +57,4 @@ export function validateForm(values: FormValues, ctx: ValidationContext): FormEr
   });
   return errors;
 }
+

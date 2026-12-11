@@ -18,6 +18,7 @@ interface FormFieldConfig {
   min?: string;
   options?: readonly string[];
   fullWidth?: boolean;
+  defaultValue?: string;
 }
 
 /** Add a new field here (plus the type, data and validator) to show it in the form. */
@@ -27,39 +28,19 @@ export const FORM_FIELDS: readonly FormFieldConfig[] = [
   { name: "category", label: "Category", control: "select", options: CATEGORIES },
   { name: "price", label: "Price (LKR)", control: "number", placeholder: "0.00", step: "0.01", min: "0" },
   { name: "stock", label: "Stock", control: "number", placeholder: "0", step: "1", min: "0" },
-  { name: "status", label: "Status", control: "select", options: ["Active", "Inactive"] },
+  { name: "status", label: "Status", control: "select", options: ["Active", "Inactive"], defaultValue: "Active" },
 ];
 
-const EMPTY_VALUES: FormValues = {
-  name: "",
-  sku: "",
-  category: "",
-  price: "",
-  stock: "",
-  status: "Active",
-};
-
 function toFormValues(product: Product | null): FormValues {
-  if (!product) return EMPTY_VALUES;
-  return {
-    name: product.name,
-    sku: product.sku,
-    category: product.category,
-    price: String(product.price),
-    stock: String(product.stock),
-    status: product.status,
-  };
+  return Object.fromEntries(
+    FORM_FIELDS.map((f) => [f.name, product ? String(product[f.name]) : (f.defaultValue ?? "")]),
+  ) as FormValues;
 }
 
 function toProductInput(values: FormValues): ProductInput {
-  return {
-    name: values.name.trim(),
-    sku: values.sku.trim(),
-    category: values.category,
-    price: Number(values.price),
-    stock: Number(values.stock),
-    status: values.status as ProductInput["status"],
-  };
+  return Object.fromEntries(
+    FORM_FIELDS.map((f) => [f.name, f.control === "number" ? Number(values[f.name]) : values[f.name].trim()]),
+  ) as ProductInput;
 }
 
 interface ProductFormProps {

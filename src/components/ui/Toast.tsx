@@ -22,3 +22,4 @@ export function Toast({ toasts, onDismiss }: ToastProps) {
     </div>
   );
 }
+

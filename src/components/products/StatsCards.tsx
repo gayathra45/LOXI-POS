@@ -36,3 +36,4 @@ export function StatsCards({ stats }: StatsCardsProps) {
     </section>
   );
 }
+

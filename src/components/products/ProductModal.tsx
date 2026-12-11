@@ -57,3 +57,4 @@ export function ProductModal({ product, existingProducts, onSave, onFailure, onC
     </Modal>
   );
 }
+

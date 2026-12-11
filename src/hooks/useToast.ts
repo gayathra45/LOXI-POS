@@ -41,3 +41,4 @@ export function useToast() {
 
   return { toasts, dismiss, success: (m: string) => show("success", m), error: (m: string) => show("error", m) };
 }
+

@@ -26,3 +26,4 @@ export const PRODUCTS: readonly Product[] = [
   { id: 23, name: "Red Lentils 1kg", sku: "RL-023", category: "Groceries", price: 520, stock: 70, status: "Active" },
   { id: 24, name: "Sea Salt 500g", sku: "SS-024", category: "Groceries", price: 190, stock: 6, status: "Active" },
 ];
+

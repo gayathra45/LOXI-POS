@@ -5,3 +5,4 @@ interface SkeletonProps {
 export function Skeleton({ width = "100%" }: SkeletonProps) {
   return <span className="skeleton" style={{ width }} aria-hidden="true" />;
 }
+

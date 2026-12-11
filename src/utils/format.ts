@@ -7,3 +7,4 @@ const lkr = new Intl.NumberFormat("en-LK", {
 export function formatLKR(amount: number): string {
   return `LKR ${lkr.format(amount)}`;
 }
+

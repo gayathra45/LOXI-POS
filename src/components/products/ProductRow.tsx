@@ -42,3 +42,4 @@ export function ProductRow({ product, columns, onEdit, onDelete }: ProductRowPro
     </tr>
   );
 }
+

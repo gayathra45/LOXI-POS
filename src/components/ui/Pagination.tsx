@@ -45,3 +45,4 @@ export function Pagination({ page, totalPages, from, to, totalItems, onPageChang
     </div>
   );
 }
+

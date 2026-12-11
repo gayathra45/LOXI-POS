@@ -99,3 +99,4 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
     </div>
   );
 }
+

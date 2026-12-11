@@ -75,3 +75,4 @@ export function Modal({ title, onClose, dismissible = true, size = "md", childre
     </div>
   );
 }
+

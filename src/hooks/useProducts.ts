@@ -131,3 +131,4 @@ export function useProducts() {
     isCatalogEmpty: !loading && !error && catalog.length === 0 && !hasActiveFilters(filters),
   };
 }
+

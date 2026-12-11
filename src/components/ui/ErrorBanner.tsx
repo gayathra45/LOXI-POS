@@ -19,3 +19,4 @@ export function ErrorBanner({ message, onRetry }: ErrorBannerProps) {
     </div>
   );
 }
+
