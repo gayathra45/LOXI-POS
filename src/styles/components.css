@@ -245,18 +245,18 @@
 }
 
 .cat-tile-icon {
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 11px;
-  background: var(--color-primary-soft);
-  color: var(--color-primary);
   display: grid;
   place-items: center;
-  transition: background 0.15s ease, color 0.15s ease;
+  color: var(--color-primary);
+  margin-bottom: 0.1rem;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.cat-tile:hover:not(.is-active) .cat-tile-icon {
+  transform: scale(1.06);
 }
 
 .cat-tile.is-active .cat-tile-icon {
-  background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
 
