@@ -10,11 +10,23 @@ The application opens directly on the **Products Management** CRUD workspace (wi
 
 ## Screenshots
 
-| Desktop Products View (1440px) | Add / Edit Product Modal | Mobile View (375px) |
-| --- | --- | --- |
-| ![Desktop Products View](docs/screenshots/desktop-products.png) | ![Add / Edit Product Modal](docs/screenshots/product-modal.png) | ![Mobile View](docs/screenshots/mobile-view.png) |
+### Light Mode (Default)
 
-> *Placeholder paths: save captured screenshots to `docs/screenshots/`.*
+| POS Menu & Live Order Panel | Products Management Dashboard |
+| :---: | :---: |
+| ![Light Mode POS Menu](docs/screenshots/light-menu.jpg) | ![Light Mode Products](docs/screenshots/light-products.png) |
+
+### Dark Mode
+
+| POS Menu & Live Order Panel | Products Management Dashboard |
+| :---: | :---: |
+| ![Dark Mode POS Menu](docs/screenshots/dark-menu.jpg) | ![Dark Mode Products](docs/screenshots/dark-products.png) |
+
+### Modals & Thermal Bill Preview
+
+| 80mm Thermal Bill Preview | Add / Edit Product Modal |
+| :---: | :---: |
+| ![Bill Preview](docs/screenshots/bill-preview.jpg) | ![Add Product Modal](docs/screenshots/add-product-modal.jpg) |
 
 ---
 
