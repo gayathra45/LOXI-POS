@@ -89,12 +89,13 @@ export function ProductsPage({
           (totalsByProduct.get(item.product.id) ?? 0) + item.quantity,
         );
       }
+      const placedId = cart.orderId;
       await products.checkout(
         Array.from(totalsByProduct, ([productId, quantity]) => ({ productId, quantity })),
       );
-      cart.clearCart();
+      cart.completeOrder();
       setMobileCartOpen(false);
-      toast.success(`Order placed (${cart.orderType})`);
+      toast.success(`Order ${placedId} placed (${cart.orderType})`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not place order");
     } finally {
@@ -200,6 +201,7 @@ export function ProductsPage({
                 />
 
                 <OrderPanel
+                  orderId={cart.orderId}
                   items={cart.items}
                   orderType={cart.orderType}
                   tableNo={cart.tableNo}

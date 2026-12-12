@@ -20,6 +20,9 @@ export function useCart() {
   const [orderType, setOrderType] = useState<OrderType>("Take away");
   const [tableNo, setTableNo] = useState("Table 04");
   const [discountRate, setDiscountRate] = useState(0);
+  const [orderSeq, setOrderSeq] = useState(1001);
+
+  const orderId = `#ORD-${orderSeq}`;
 
   const addItem = useCallback((product: Product, size?: ProductSize) => {
     if (product.stock <= 0 || product.status !== "Active") return;
@@ -56,6 +59,12 @@ export function useCart() {
   const clearCart = useCallback(() => {
     setItems([]);
     setDiscountRate(0);
+  }, []);
+
+  const completeOrder = useCallback(() => {
+    setItems([]);
+    setDiscountRate(0);
+    setOrderSeq((n) => n + 1);
   }, []);
 
   /** Sync cart product details (price/stock/deleted) if catalog changes. */
@@ -107,6 +116,7 @@ export function useCart() {
 
   return {
     items,
+    orderId,
     orderType,
     setOrderType,
     tableNo,
@@ -118,6 +128,7 @@ export function useCart() {
     decrementItem,
     removeItem,
     clearCart,
+    completeOrder,
     syncCatalog,
     getQuantity,
     getTotalForProduct,

@@ -27,6 +27,7 @@ const DISCOUNTS = [
 ] as const;
 
 interface OrderPanelProps {
+  orderId: string;
   items: readonly CartItem[];
   orderType: OrderType;
   tableNo: string;
@@ -52,6 +53,7 @@ interface OrderPanelProps {
 }
 
 export function OrderPanel({
+  orderId,
   items,
   orderType,
   tableNo,
@@ -137,6 +139,11 @@ export function OrderPanel({
         className={`order-panel order-panel-drawer${mobileOpen ? " is-open" : ""}`}
         aria-label="Current order"
       >
+        <div className="order-meta-bar">
+          <span className="order-meta-title">Current Order</span>
+          <span className="order-id-pill num">{orderId}</span>
+        </div>
+
         <div className="order-tabs" role="tablist" aria-label="Order type">
           {ORDER_TYPES.map((type) => (
             <button
@@ -422,8 +429,8 @@ export function OrderPanel({
           <div className="receipt">
             <div className="receipt-head">
               <h3>LoxiPOS Kitchen</h3>
-              <p>
-                {orderType}
+              <p className="num">
+                {orderId} · {orderType}
                 {orderType === "Dine in" && tableNo ? ` · ${tableNo}` : ""}
               </p>
             </div>
