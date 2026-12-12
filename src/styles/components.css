@@ -1530,40 +1530,249 @@
   font-size: var(--text-md);
 }
 
-/* Receipt Modal */
-.receipt {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  font-size: var(--text-sm);
+/* Thermal POS Bill Receipt */
+.print-only {
+  display: none;
 }
-.receipt-head {
+
+.thermal-bill {
+  width: 100%;
+  max-width: 21rem;
+  margin: 0 auto;
+  padding: 1.15rem 1rem;
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.thermal-header {
   text-align: center;
-  padding-bottom: var(--space-3);
-  border-bottom: 1px dashed var(--color-border-strong);
+  margin-bottom: 0.5rem;
 }
-.receipt-head h3 {
-  font-size: var(--text-lg);
+
+.thermal-brand {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #0f172a;
 }
-.receipt-head p {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
+
+.thermal-addr {
+  font-size: 0.72rem;
+  color: #4b5563;
 }
-.receipt-delivery {
-  margin-top: 0.25rem;
-  color: var(--color-text);
-  font-weight: 500;
+
+.thermal-divider {
+  border-top: 1px dashed #9ca3af;
+  margin: 0.65rem 0;
 }
-.receipt-items {
+
+.thermal-meta,
+.thermal-totals {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0.25rem;
 }
+
+.thermal-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: right;
+}
+
+.thermal-row > span:first-child {
+  text-align: left;
+  color: #4b5563;
+}
+
+.thermal-row--muted {
+  font-size: 0.7rem;
+  color: #6b7280;
+}
+
+.thermal-row--grand {
+  margin-top: 0.3rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid #111827;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.thermal-row--grand > span:first-child {
+  color: #0f172a;
+}
+
+.thermal-table-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.2rem 5.5rem;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #4b5563;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.4rem;
+}
+
+.thermal-table-head > span:nth-child(2) {
+  text-align: center;
+}
+
+.thermal-table-head > span:last-child {
+  text-align: right;
+}
+
+.thermal-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.thermal-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.2rem 5.5rem;
+  gap: 0.35rem;
+  align-items: start;
+}
+
+.thermal-item-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.thermal-item-sub {
+  font-size: 0.68rem;
+  color: #6b7280;
+}
+
+.thermal-item-qty {
+  text-align: center;
+  font-weight: 700;
+}
+
+.thermal-item-amt {
+  text-align: right;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.thermal-footer {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  color: #374151;
+}
+
+.thermal-barcode {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  height: 28px;
+  margin-top: 0.15rem;
+}
+
+.thermal-barcode span {
+  display: block;
+  width: 2px;
+  background: #111827;
+}
+
+.thermal-barcode span:nth-child(3n) {
+  width: 4px;
+}
+
+.thermal-barcode span:nth-child(5n) {
+  width: 1px;
+}
+
+.thermal-code {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: #4b5563;
+}
+
 .receipt-row {
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
   font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page {
+    margin: 8mm;
+  }
+
+  html,
+  body,
+  .app,
+  .workspace {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .sidebar,
+  .mobile-bar,
+  .workspace-primary,
+  .order-panel,
+  .mobile-cart-bar,
+  .toast-region,
+  .modal-header,
+  .modal-footer {
+    display: none !important;
+  }
+
+  .modal-backdrop {
+    position: static !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  .modal {
+    max-width: none !important;
+    max-height: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  .modal-body {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .order-success {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .thermal-bill {
+    max-width: 80mm;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
 }
 
 /* ---------- Form ---------- */

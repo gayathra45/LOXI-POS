@@ -54,8 +54,190 @@ interface CompletedOrderSnapshot {
   deliveryInfo: DeliveryInfo;
   paymentMethod: PaymentMethod;
   itemCount: number;
+  items: readonly CartItem[];
+  subtotal: number;
+  discount: number;
+  voucherCode?: string;
+  voucherLabel?: string;
+  tax: number;
   total: number;
   changeDue: number | null;
+  timestamp: string;
+}
+
+interface ThermalBillProps {
+  orderId: string;
+  orderType: OrderType;
+  tableNo: string;
+  deliveryInfo: DeliveryInfo;
+  items: readonly CartItem[];
+  subtotal: number;
+  discount: number;
+  voucherCode?: string;
+  voucherLabel?: string;
+  tax: number;
+  total: number;
+  paymentMethod?: PaymentMethod;
+  changeDue?: number | null;
+  timestamp: string;
+}
+
+function ThermalBill({
+  orderId,
+  orderType,
+  tableNo,
+  deliveryInfo,
+  items,
+  subtotal,
+  discount,
+  voucherCode,
+  voucherLabel,
+  tax,
+  total,
+  paymentMethod,
+  changeDue,
+  timestamp,
+}: ThermalBillProps) {
+  return (
+    <div className="thermal-bill">
+      <div className="thermal-header">
+        <p className="thermal-brand">LOXIPOS KITCHEN</p>
+        <p className="thermal-addr">No. 42 Galle Road, Colombo 03</p>
+        <p className="thermal-addr">Tel: +94 11 234 5678</p>
+      </div>
+
+      <div className="thermal-divider" />
+
+      <div className="thermal-meta">
+        <div className="thermal-row">
+          <span>Receipt</span>
+          <strong>{orderId}</strong>
+        </div>
+        <div className="thermal-row">
+          <span>Date</span>
+          <span>{timestamp}</span>
+        </div>
+        <div className="thermal-row">
+          <span>Order</span>
+          <span>
+            {orderType}
+            {orderType === "Dine in" && tableNo ? ` (${tableNo})` : ""}
+          </span>
+        </div>
+        <div className="thermal-row">
+          <span>Cashier</span>
+          <span>Cashier #01</span>
+        </div>
+        {paymentMethod && (
+          <div className="thermal-row">
+            <span>Payment</span>
+            <strong>{paymentMethod} · PAID</strong>
+          </div>
+        )}
+        {orderType === "Delivery" && deliveryInfo.name && (
+          <div className="thermal-row">
+            <span>Customer</span>
+            <span>{deliveryInfo.name}</span>
+          </div>
+        )}
+        {orderType === "Delivery" && deliveryInfo.phone && (
+          <div className="thermal-row">
+            <span>Phone</span>
+            <span>{deliveryInfo.phone}</span>
+          </div>
+        )}
+        {orderType === "Delivery" && deliveryInfo.address && (
+          <div className="thermal-row">
+            <span>Address</span>
+            <span>{deliveryInfo.address}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="thermal-divider" />
+
+      <div className="thermal-table-head">
+        <span>ITEM</span>
+        <span>QTY</span>
+        <span>AMOUNT</span>
+      </div>
+
+      <div className="thermal-items">
+        {items.map(({ key, product, size, unitPrice, quantity }) => (
+          <div className="thermal-item" key={key}>
+            <div className="thermal-item-name">
+              <strong>{product.name}</strong>
+              {size && <span className="thermal-item-sub">Size: {size} · {formatLKR(unitPrice)}</span>}
+            </div>
+            <span className="thermal-item-qty">{quantity}</span>
+            <span className="thermal-item-amt">{formatLKR(unitPrice * quantity)}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="thermal-divider" />
+
+      <div className="thermal-totals">
+        <div className="thermal-row">
+          <span>Subtotal</span>
+          <span>{formatLKR(subtotal)}</span>
+        </div>
+        {discount > 0 && (
+          <div className="thermal-row">
+            <span>Discount{voucherCode ? ` (${voucherCode})` : ""}</span>
+            <span>−{formatLKR(discount)}</span>
+          </div>
+        )}
+        {voucherCode && voucherLabel && (
+          <div className="thermal-row thermal-row--muted">
+            <span>Promo Applied</span>
+            <span>{voucherLabel}</span>
+          </div>
+        )}
+        <div className="thermal-row">
+          <span>Tax (5%)</span>
+          <span>{formatLKR(tax)}</span>
+        </div>
+        <div className="thermal-row thermal-row--grand">
+          <span>TOTAL</span>
+          <span>{formatLKR(total)}</span>
+        </div>
+        {changeDue !== null && changeDue !== undefined && (
+          <div className="thermal-row">
+            <span>Change Due</span>
+            <span>{formatLKR(changeDue)}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="thermal-divider" />
+
+      <div className="thermal-footer">
+        <p>Thank you for dining with LoxiPOS!</p>
+        <div className="thermal-barcode" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+        <p className="thermal-code">{orderId.replace("#", "")}</p>
+      </div>
+    </div>
+  );
 }
 
 interface OrderPanelProps {
@@ -281,6 +463,10 @@ export function OrderPanel({
       : null;
 
   const handleConfirmPayment = async () => {
+    const timestamp = new Date().toLocaleString("en-LK", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
     const snapshot: CompletedOrderSnapshot = {
       orderId,
       orderType,
@@ -288,8 +474,15 @@ export function OrderPanel({
       deliveryInfo: { ...deliveryInfo },
       paymentMethod,
       itemCount: summary.count,
+      items: items.map((i) => ({ ...i })),
+      subtotal: summary.subtotal,
+      discount: summary.discount,
+      voucherCode: appliedVoucher?.code,
+      voucherLabel: appliedVoucher?.label,
+      tax: summary.tax,
       total: summary.total,
       changeDue: changeDue !== null && changeDue >= 0 ? changeDue : null,
+      timestamp,
     };
     const ok = await onProceed(paymentMethod);
     if (ok) {
@@ -1005,9 +1198,30 @@ export function OrderPanel({
         </Modal>
       )}
 
+      {completedOrder && (
+        <div className="print-only">
+          <ThermalBill
+            orderId={completedOrder.orderId}
+            orderType={completedOrder.orderType}
+            tableNo={completedOrder.tableNo}
+            deliveryInfo={completedOrder.deliveryInfo}
+            items={completedOrder.items}
+            subtotal={completedOrder.subtotal}
+            discount={completedOrder.discount}
+            voucherCode={completedOrder.voucherCode}
+            voucherLabel={completedOrder.voucherLabel}
+            tax={completedOrder.tax}
+            total={completedOrder.total}
+            paymentMethod={completedOrder.paymentMethod}
+            changeDue={completedOrder.changeDue}
+            timestamp={completedOrder.timestamp}
+          />
+        </div>
+      )}
+
       {receiptOpen && (
         <Modal
-          title="Order Receipt"
+          title="Bill Preview"
           size="sm"
           onClose={() => setReceiptOpen(false)}
           footer={
@@ -1017,67 +1231,30 @@ export function OrderPanel({
               </Button>
               <Button
                 variant="primary"
-                onClick={() => {
-                  window.print();
-                  setReceiptOpen(false);
-                }}
+                onClick={() => window.print()}
               >
-                Print
+                Print Bill
               </Button>
             </>
           }
         >
-          <div className="receipt">
-            <div className="receipt-head">
-              <h3>LoxiPOS Kitchen</h3>
-              <p className="num">
-                {orderId} · {orderType}
-                {orderType === "Dine in" && tableNo ? ` · ${tableNo}` : ""}
-              </p>
-              {orderType === "Delivery" &&
-                (deliveryInfo.name || deliveryInfo.phone || deliveryInfo.address) && (
-                  <p className="receipt-delivery">
-                    {[deliveryInfo.name, deliveryInfo.phone].filter(Boolean).join(" · ")}
-                    {deliveryInfo.address ? ` — ${deliveryInfo.address}` : ""}
-                  </p>
-                )}
-            </div>
-            <div className="receipt-items">
-              {items.map(({ key, product, size, unitPrice, quantity }) => (
-                <div className="receipt-row" key={key}>
-                  <span>
-                    {quantity}× {product.name}
-                    {size ? ` (${size})` : ""}
-                  </span>
-                  <span>{formatLKR(unitPrice * quantity)}</span>
-                </div>
-              ))}
-            </div>
-            <div className="order-totals">
-              <div className="total-line">
-                <span>Subtotal</span>
-                <span>{formatLKR(summary.subtotal)}</span>
-              </div>
-              <div className="total-line">
-                <span>Tax (5%)</span>
-                <span>{formatLKR(summary.tax)}</span>
-              </div>
-              <div className="total-line">
-                <span>Discount</span>
-                <span>−{formatLKR(summary.discount)}</span>
-              </div>
-              {appliedVoucher && (
-                <div className="total-line">
-                  <span>Applied Voucher</span>
-                  <span>{appliedVoucher.code} ({appliedVoucher.label})</span>
-                </div>
-              )}
-              <div className="total-line total-line--grand">
-                <span>Total</span>
-                <span>{formatLKR(summary.total)}</span>
-              </div>
-            </div>
-          </div>
+          <ThermalBill
+            orderId={orderId}
+            orderType={orderType}
+            tableNo={tableNo}
+            deliveryInfo={deliveryInfo}
+            items={items}
+            subtotal={summary.subtotal}
+            discount={summary.discount}
+            voucherCode={appliedVoucher?.code}
+            voucherLabel={appliedVoucher?.label}
+            tax={summary.tax}
+            total={summary.total}
+            timestamp={new Date().toLocaleString("en-LK", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          />
         </Modal>
       )}
     </>
