@@ -97,10 +97,6 @@ button {
   padding-bottom: var(--space-2);
 }
 
-[data-theme="light"] .sidebar .brand {
-  color: #ffffff;
-}
-
 .mobile-bar .brand {
   padding-bottom: 0;
   color: var(--color-primary);
@@ -113,6 +109,10 @@ button {
 
 .brand-wordmark {
   display: none;
+  color: #f8fafc;
+}
+
+.mobile-bar .brand-wordmark {
   color: var(--color-text);
 }
 
@@ -142,7 +142,7 @@ button {
   border: none;
   border-radius: var(--radius-md);
   background: transparent;
-  color: var(--color-text-subtle);
+  color: #8b95a9;
   font-weight: 500;
   font-size: 0.72rem;
   line-height: 1.15;
@@ -152,7 +152,7 @@ button {
 }
 
 .nav-item:hover:not(.is-disabled):not([aria-current="page"]) {
-  color: var(--color-text);
+  color: #f8fafc;
 }
 
 .nav-item[aria-current="page"] {
@@ -173,31 +173,16 @@ button {
 }
 
 .nav-item.is-disabled {
-  opacity: 0.45;
+  opacity: 0.42;
   cursor: default;
 }
 
-/* Light-mode solid orange brand rail states */
-[data-theme="light"] .sidebar .nav-item {
-  color: rgba(255, 255, 255, 0.64);
+.sidebar .sidebar-close {
+  color: #cbd5e1;
 }
 
-[data-theme="light"] .sidebar .nav-item:hover:not(.is-disabled):not([aria-current="page"]) {
-  color: #ffffff;
-}
-
-[data-theme="light"] .sidebar .nav-item[aria-current="page"] {
-  color: #ffffff;
-  font-weight: 700;
-}
-
-[data-theme="light"] .sidebar .nav-item[aria-current="page"]::before {
-  background: #ffffff;
-}
-
-[data-theme="light"] .sidebar .brand-wordmark,
-[data-theme="light"] .sidebar .brand-wordmark em,
-[data-theme="light"] .sidebar .sidebar-close {
+.sidebar .sidebar-close:hover {
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
 
@@ -220,11 +205,6 @@ button {
   display: grid;
   place-items: center;
   font-variant-numeric: tabular-nums;
-}
-
-[data-theme="light"] .sidebar .nav-badge {
-  background: #ffffff;
-  color: #ea580c;
 }
 
 .sidebar-bottom {
@@ -480,11 +460,7 @@ button {
   }
 
   .nav-item[aria-current="page"] {
-    background: var(--color-primary-soft);
-  }
-
-  [data-theme="light"] .sidebar .nav-item[aria-current="page"] {
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(249, 115, 22, 0.16);
   }
 
   .nav-badge {
