@@ -11,7 +11,7 @@ function getInitialTheme(): Theme {
   } catch {
     // ignore storage errors
   }
-  return "dark";
+  return "light";
 }
 
 export function useTheme() {
