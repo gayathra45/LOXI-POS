@@ -89,6 +89,7 @@ export function OrderPanel({
 }: OrderPanelProps) {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [promoOpen, setPromoOpen] = useState(false);
   const [discountOpen, setDiscountOpen] = useState(false);
   const [isCustomDiscount, setIsCustomDiscount] = useState(false);
   const [customDiscountText, setCustomDiscountText] = useState("");
@@ -123,6 +124,7 @@ export function OrderPanel({
       setIsCustomDiscount(false);
       setCustomDiscountText("");
       setDiscountOpen(false);
+      setPromoOpen(false);
       setVoucherInput("");
       setVoucherError(null);
       setDeliveryError(null);
@@ -476,10 +478,10 @@ export function OrderPanel({
                   )}
                   <div className="order-item-info">
                     <p className="order-item-name">{product.name}</p>
-                    <p className="order-item-cat">
-                      {product.category}
-                      {size ? ` · ${size}` : ` · ${product.sku}`}
-                    </p>
+                    <div className="order-item-meta">
+                      <span className="order-item-cat">{product.category}</span>
+                      {size && <span className="order-size-tag">{size}</span>}
+                    </div>
                   </div>
                 </div>
                 <div className="order-item-bottom">
@@ -514,166 +516,207 @@ export function OrderPanel({
         </div>
 
         <div className="order-totals">
-          <div className="voucher-section">
-            {appliedVoucher ? (
-              <div className="voucher-applied">
-                <div className="voucher-applied-info">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-                    <circle cx="7" cy="7" r="1.2" />
-                  </svg>
-                  <span className="voucher-code">{appliedVoucher.code}</span>
-                  <span className="voucher-label">{appliedVoucher.label}</span>
-                </div>
-                <button
-                  type="button"
-                  className="voucher-remove"
-                  aria-label={`Remove voucher ${appliedVoucher.code}`}
-                  disabled={placing}
-                  onClick={onRemoveVoucher}
-                >
-                  ×
-                </button>
+          <button
+            type="button"
+            className={`promo-toggle${promoOpen ? " is-open" : ""}`}
+            aria-expanded={promoOpen}
+            disabled={empty || placing}
+            onClick={() => setPromoOpen((o) => !o)}
+          >
+            <span className="promo-toggle-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                <circle cx="7" cy="7" r="1.2" />
+              </svg>
+              <span>Discount &amp; Voucher</span>
+              {(discountRate > 0 || appliedVoucher) && (
+                <span className="promo-active-tag num">
+                  {[discountRate > 0 ? discountPctLabel : null, appliedVoucher?.code]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              )}
+            </span>
+            <svg
+              className={`custom-select-chevron${promoOpen ? " is-open" : ""}`}
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+
+          {promoOpen && (
+            <div className="promo-drawer">
+              <div className="voucher-section">
+                {appliedVoucher ? (
+                  <div className="voucher-applied">
+                    <div className="voucher-applied-info">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                        <circle cx="7" cy="7" r="1.2" />
+                      </svg>
+                      <span className="voucher-code">{appliedVoucher.code}</span>
+                      <span className="voucher-label">{appliedVoucher.label}</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="voucher-remove"
+                      aria-label={`Remove voucher ${appliedVoucher.code}`}
+                      disabled={placing}
+                      onClick={onRemoveVoucher}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ) : (
+                  <form className="voucher-form" onSubmit={handleVoucherSubmit} noValidate>
+                    <input
+                      id="order-voucher-code"
+                      name="voucherCode"
+                      className="input voucher-input"
+                      type="text"
+                      autoComplete="off"
+                      aria-label="Voucher code"
+                      aria-invalid={voucherError ? true : undefined}
+                      placeholder="Voucher code (e.g. LOXI10)"
+                      value={voucherInput}
+                      disabled={empty || placing}
+                      onChange={(e) => {
+                        setVoucherInput(e.target.value);
+                        if (voucherError) setVoucherError(null);
+                      }}
+                    />
+                    <Button
+                      type="submit"
+                      variant="secondary"
+                      small
+                      disabled={empty || placing || voucherInput.trim() === ""}
+                    >
+                      Apply
+                    </Button>
+                  </form>
+                )}
+                {voucherError && <p className="field-error">{voucherError}</p>}
               </div>
-            ) : (
-              <form className="voucher-form" onSubmit={handleVoucherSubmit} noValidate>
-                <input
-                  id="order-voucher-code"
-                  name="voucherCode"
-                  className="input voucher-input"
-                  type="text"
-                  autoComplete="off"
-                  aria-label="Voucher code"
-                  aria-invalid={voucherError ? true : undefined}
-                  placeholder="Voucher code (e.g. LOXI10)"
-                  value={voucherInput}
-                  disabled={empty || placing}
-                  onChange={(e) => {
-                    setVoucherInput(e.target.value);
-                    if (voucherError) setVoucherError(null);
-                  }}
-                />
-                <Button
-                  type="submit"
-                  variant="secondary"
-                  small
-                  disabled={empty || placing || voucherInput.trim() === ""}
-                >
-                  Apply
-                </Button>
-              </form>
-            )}
-            {voucherError && <p className="field-error">{voucherError}</p>}
-          </div>
 
-          <div className="discount-block" ref={discountRef}>
-            <div className="discount-row">
-              <span className="total-line">Discount</span>
-              <div className="custom-select custom-select--compact">
-                <button
-                  type="button"
-                  id="order-discount-select"
-                  className={`custom-select-trigger custom-select-trigger--sm${discountOpen ? " is-open" : ""}`}
-                  aria-haspopup="listbox"
-                  aria-expanded={discountOpen}
-                  aria-label="Select discount percentage"
-                  disabled={empty || placing}
-                  onClick={() => setDiscountOpen((o) => !o)}
-                >
-                  <span className="num">
-                    {isCustomDiscount ? `Custom (${discountPctLabel})` : discountPctLabel}
-                  </span>
-                  <svg
-                    className={`custom-select-chevron${discountOpen ? " is-open" : ""}`}
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 9l6 6 6-6" />
-                  </svg>
-                </button>
+              <div className="discount-block" ref={discountRef}>
+                <div className="discount-row">
+                  <span className="total-line">Discount</span>
+                  <div className="custom-select custom-select--compact">
+                    <button
+                      type="button"
+                      id="order-discount-select"
+                      className={`custom-select-trigger custom-select-trigger--sm${discountOpen ? " is-open" : ""}`}
+                      aria-haspopup="listbox"
+                      aria-expanded={discountOpen}
+                      aria-label="Select discount percentage"
+                      disabled={empty || placing}
+                      onClick={() => setDiscountOpen((o) => !o)}
+                    >
+                      <span className="num">
+                        {isCustomDiscount ? `Custom (${discountPctLabel})` : discountPctLabel}
+                      </span>
+                      <svg
+                        className={`custom-select-chevron${discountOpen ? " is-open" : ""}`}
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
 
-                {discountOpen && (
-                  <div
-                    className="custom-select-menu custom-select-menu--up"
-                    role="listbox"
-                    aria-label="Discount percentages"
-                  >
-                    {PRESET_DISCOUNTS.map((d) => {
-                      const selected = !isCustomDiscount && discountRate === d.rate;
-                      return (
+                    {discountOpen && (
+                      <div
+                        className="custom-select-menu custom-select-menu--up"
+                        role="listbox"
+                        aria-label="Discount percentages"
+                      >
+                        {PRESET_DISCOUNTS.map((d) => {
+                          const selected = !isCustomDiscount && discountRate === d.rate;
+                          return (
+                            <button
+                              key={d.label}
+                              type="button"
+                              role="option"
+                              aria-selected={selected}
+                              className={`custom-select-option${selected ? " is-selected" : ""}`}
+                              onClick={() => handleDiscountSelect(d.rate)}
+                            >
+                              <span className="num">{d.label}</span>
+                              {selected && (
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                  <path d="M20 6L9 17l-5-5" />
+                                </svg>
+                              )}
+                            </button>
+                          );
+                        })}
+                        <div className="custom-select-divider" />
                         <button
-                          key={d.label}
                           type="button"
                           role="option"
-                          aria-selected={selected}
-                          className={`custom-select-option${selected ? " is-selected" : ""}`}
-                          onClick={() => handleDiscountSelect(d.rate)}
+                          aria-selected={isCustomDiscount}
+                          className={`custom-select-option custom-select-option--custom${isCustomDiscount ? " is-selected" : ""}`}
+                          onClick={() => handleDiscountSelect(CUSTOM_DISCOUNT_OPTION)}
                         >
-                          <span className="num">{d.label}</span>
-                          {selected && (
+                          <span className="custom-select-value">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                            </svg>
+                            <span>More...</span>
+                          </span>
+                          {isCustomDiscount && (
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                               <path d="M20 6L9 17l-5-5" />
                             </svg>
                           )}
                         </button>
-                      );
-                    })}
-                    <div className="custom-select-divider" />
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={isCustomDiscount}
-                      className={`custom-select-option custom-select-option--custom${isCustomDiscount ? " is-selected" : ""}`}
-                      onClick={() => handleDiscountSelect(CUSTOM_DISCOUNT_OPTION)}
-                    >
-                      <span className="custom-select-value">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                        </svg>
-                        <span>More...</span>
-                      </span>
-                      {isCustomDiscount && (
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M20 6L9 17l-5-5" />
-                        </svg>
-                      )}
-                    </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {isCustomDiscount && !empty && (
+                  <div className="custom-pct-wrap">
+                    <input
+                      ref={customDiscountRef}
+                      id="order-discount-custom"
+                      name="discountCustom"
+                      className="input custom-pct-input num"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      max="100"
+                      step="1"
+                      aria-label="Custom discount percentage"
+                      placeholder="Enter custom % (0–100)"
+                      value={customDiscountText}
+                      disabled={placing}
+                      onChange={(e) => handleCustomDiscountInput(e.target.value)}
+                    />
+                    <span className="custom-pct-suffix" aria-hidden="true">
+                      %
+                    </span>
                   </div>
                 )}
               </div>
             </div>
-
-            {isCustomDiscount && !empty && (
-              <div className="custom-pct-wrap">
-                <input
-                  ref={customDiscountRef}
-                  id="order-discount-custom"
-                  name="discountCustom"
-                  className="input custom-pct-input num"
-                  type="number"
-                  inputMode="decimal"
-                  min="0"
-                  max="100"
-                  step="1"
-                  aria-label="Custom discount percentage"
-                  placeholder="Enter custom % (0–100)"
-                  value={customDiscountText}
-                  disabled={placing}
-                  onChange={(e) => handleCustomDiscountInput(e.target.value)}
-                />
-                <span className="custom-pct-suffix" aria-hidden="true">
-                  %
-                </span>
-              </div>
-            )}
-          </div>
+          )}
 
           <div className="total-line">
             <span>Subtotal</span>
