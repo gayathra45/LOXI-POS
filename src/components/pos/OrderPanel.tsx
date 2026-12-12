@@ -11,6 +11,8 @@ import type {
 import { formatLKR } from "../../utils/format";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
+import { PaymentModal } from "./PaymentModal";
+import { ThermalBill } from "./ThermalBill";
 
 const ORDER_TYPES: readonly OrderType[] = ["Take away", "Dine in", "Delivery"];
 const PRESET_TABLES = [
@@ -36,189 +38,6 @@ const PRESET_DISCOUNTS = [
   { label: "20%", rate: 0.2 },
 ] as const;
 const CUSTOM_DISCOUNT_OPTION = "__more__";
-
-const PAYMENT_OPTIONS: readonly {
-  method: PaymentMethod;
-  label: string;
-  sub: string;
-}[] = [
-  { method: "Cash", label: "Cash", sub: "Pay with cash at counter" },
-  { method: "Card", label: "Card", sub: "Visa, Mastercard or debit" },
-  { method: "COD", label: "COD", sub: "Cash on delivery" },
-];
-
-interface CompletedOrderSnapshot {
-  orderId: string;
-  orderType: OrderType;
-  tableNo: string;
-  deliveryInfo: DeliveryInfo;
-  paymentMethod: PaymentMethod;
-  itemCount: number;
-  items: readonly CartItem[];
-  subtotal: number;
-  discount: number;
-  voucherCode?: string;
-  voucherLabel?: string;
-  tax: number;
-  total: number;
-  changeDue: number | null;
-  timestamp: string;
-}
-
-interface ThermalBillProps {
-  orderId: string;
-  orderType: OrderType;
-  tableNo: string;
-  deliveryInfo: DeliveryInfo;
-  items: readonly CartItem[];
-  subtotal: number;
-  discount: number;
-  voucherCode?: string;
-  voucherLabel?: string;
-  tax: number;
-  total: number;
-  paymentMethod?: PaymentMethod;
-  changeDue?: number | null;
-  timestamp: string;
-}
-
-function ThermalBill({
-  orderId,
-  orderType,
-  tableNo,
-  deliveryInfo,
-  items,
-  subtotal,
-  discount,
-  voucherCode,
-  voucherLabel,
-  tax,
-  total,
-  paymentMethod,
-  changeDue,
-  timestamp,
-}: ThermalBillProps) {
-  return (
-    <div className="thermal-bill">
-      <div className="thermal-header">
-        <p className="thermal-brand">LOXIPOS KITCHEN</p>
-        <p className="thermal-addr">No. 42 Galle Road, Colombo 03</p>
-        <p className="thermal-addr">Tel: +94 11 234 5678</p>
-      </div>
-
-      <div className="thermal-divider" />
-
-      <div className="thermal-meta">
-        <div className="thermal-row">
-          <span>Receipt</span>
-          <strong>{orderId}</strong>
-        </div>
-        <div className="thermal-row">
-          <span>Date</span>
-          <span>{timestamp}</span>
-        </div>
-        <div className="thermal-row">
-          <span>Order</span>
-          <span>
-            {orderType}
-            {orderType === "Dine in" && tableNo ? ` (${tableNo})` : ""}
-          </span>
-        </div>
-        <div className="thermal-row">
-          <span>Cashier</span>
-          <span>Cashier #01</span>
-        </div>
-        {paymentMethod && (
-          <div className="thermal-row">
-            <span>Payment</span>
-            <strong>{paymentMethod} · PAID</strong>
-          </div>
-        )}
-        {orderType === "Delivery" && deliveryInfo.name && (
-          <div className="thermal-row">
-            <span>Customer</span>
-            <span>{deliveryInfo.name}</span>
-          </div>
-        )}
-        {orderType === "Delivery" && deliveryInfo.phone && (
-          <div className="thermal-row">
-            <span>Phone</span>
-            <span>{deliveryInfo.phone}</span>
-          </div>
-        )}
-        {orderType === "Delivery" && deliveryInfo.address && (
-          <div className="thermal-row">
-            <span>Address</span>
-            <span>{deliveryInfo.address}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="thermal-divider" />
-
-      <div className="thermal-table-head">
-        <span>ITEM</span>
-        <span>QTY</span>
-        <span>AMOUNT</span>
-      </div>
-
-      <div className="thermal-items">
-        {items.map(({ key, product, size, unitPrice, quantity }) => (
-          <div className="thermal-item" key={key}>
-            <div className="thermal-item-name">
-              <strong>{product.name}</strong>
-              {size && <span className="thermal-item-sub">Size: {size} · {formatLKR(unitPrice)}</span>}
-            </div>
-            <span className="thermal-item-qty">{quantity}</span>
-            <span className="thermal-item-amt">{formatLKR(unitPrice * quantity)}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="thermal-divider" />
-
-      <div className="thermal-totals">
-        <div className="thermal-row">
-          <span>Subtotal</span>
-          <span>{formatLKR(subtotal)}</span>
-        </div>
-        {discount > 0 && (
-          <div className="thermal-row">
-            <span>Discount{voucherCode ? ` (${voucherCode})` : ""}</span>
-            <span>−{formatLKR(discount)}</span>
-          </div>
-        )}
-        {voucherCode && voucherLabel && (
-          <div className="thermal-row thermal-row--muted">
-            <span>Promo Applied</span>
-            <span>{voucherLabel}</span>
-          </div>
-        )}
-        <div className="thermal-row">
-          <span>Tax (5%)</span>
-          <span>{formatLKR(tax)}</span>
-        </div>
-        <div className="thermal-row thermal-row--grand">
-          <span>TOTAL</span>
-          <span>{formatLKR(total)}</span>
-        </div>
-        {changeDue !== null && changeDue !== undefined && (
-          <div className="thermal-row">
-            <span>Change Due</span>
-            <span>{formatLKR(changeDue)}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="thermal-divider" />
-
-      <div className="thermal-footer">
-        <p>Thank you for dining with LoxiPOS!</p>
-        <p className="thermal-code">Please come again</p>
-      </div>
-    </div>
-  );
-}
 
 interface OrderPanelProps {
   orderId: string;
@@ -279,9 +98,6 @@ export function OrderPanel({
 }: OrderPanelProps) {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
-  const [cashReceived, setCashReceived] = useState("");
-  const [completedOrder, setCompletedOrder] = useState<CompletedOrderSnapshot | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
   const [discountOpen, setDiscountOpen] = useState(false);
@@ -430,50 +246,7 @@ export function OrderPanel({
       }
     }
     setDeliveryError(null);
-    setPaymentMethod(orderType === "Delivery" ? "COD" : "Cash");
-    setCashReceived("");
-    setCompletedOrder(null);
     setPaymentOpen(true);
-  };
-
-  const parsedCash = Number(cashReceived);
-  const changeDue =
-    paymentMethod === "Cash" && cashReceived.trim() !== "" && Number.isFinite(parsedCash)
-      ? parsedCash - summary.total
-      : null;
-
-  const handleConfirmPayment = async () => {
-    const timestamp = new Date().toLocaleString("en-LK", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
-    const snapshot: CompletedOrderSnapshot = {
-      orderId,
-      orderType,
-      tableNo,
-      deliveryInfo: { ...deliveryInfo },
-      paymentMethod,
-      itemCount: summary.count,
-      items: items.map((i) => ({ ...i })),
-      subtotal: summary.subtotal,
-      discount: summary.discount,
-      voucherCode: appliedVoucher?.code,
-      voucherLabel: appliedVoucher?.label,
-      tax: summary.tax,
-      total: summary.total,
-      changeDue: changeDue !== null && changeDue >= 0 ? changeDue : null,
-      timestamp,
-    };
-    const ok = await onProceed(paymentMethod);
-    if (ok) {
-      setCompletedOrder(snapshot);
-    }
-  };
-
-  const closePaymentModal = () => {
-    if (placing) return;
-    setPaymentOpen(false);
-    setCompletedOrder(null);
   };
 
   const empty = items.length === 0;
@@ -1005,198 +778,23 @@ export function OrderPanel({
       </aside>
 
       {paymentOpen && (
-        <Modal
-          title={completedOrder ? "Order Successful" : "Select Payment Method"}
-          size="sm"
-          dismissible={!placing}
-          onClose={closePaymentModal}
-          footer={
-            completedOrder ? (
-              <>
-                <Button variant="secondary" onClick={() => window.print()}>
-                  Print Receipt
-                </Button>
-                <Button variant="primary" onClick={closePaymentModal}>
-                  New Order
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="secondary" disabled={placing} onClick={closePaymentModal}>
-                  Cancel
-                </Button>
-                <Button
-                  variant="primary"
-                  loading={placing}
-                  disabled={changeDue !== null && changeDue < 0}
-                  onClick={handleConfirmPayment}
-                >
-                  Complete Order
-                </Button>
-              </>
-            )
-          }
-        >
-          {completedOrder ? (
-            <div className="order-success">
-              <span className="order-success-icon" aria-hidden="true">
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M20 6L9 17l-5-5" />
-                </svg>
-              </span>
-              <h3>Order Placed Successfully</h3>
-              <p className="order-success-sub">
-                Sent to LoxiPOS Kitchen and inventory updated.
-              </p>
-              <div className="order-success-card">
-                <div className="receipt-row">
-                  <span>Order ID</span>
-                  <strong>{completedOrder.orderId}</strong>
-                </div>
-                <div className="receipt-row">
-                  <span>Order Type</span>
-                  <strong>
-                    {completedOrder.orderType}
-                    {completedOrder.orderType === "Dine in" && completedOrder.tableNo
-                      ? ` · ${completedOrder.tableNo}`
-                      : ""}
-                  </strong>
-                </div>
-                {completedOrder.orderType === "Delivery" && completedOrder.deliveryInfo.name && (
-                  <div className="receipt-row">
-                    <span>Recipient</span>
-                    <strong>{completedOrder.deliveryInfo.name}</strong>
-                  </div>
-                )}
-                <div className="receipt-row">
-                  <span>Payment</span>
-                  <strong>{completedOrder.paymentMethod}</strong>
-                </div>
-                <div className="receipt-row">
-                  <span>Items</span>
-                  <strong>{completedOrder.itemCount}</strong>
-                </div>
-                <div className="receipt-row order-success-total">
-                  <span>Total Paid</span>
-                  <strong>{formatLKR(completedOrder.total)}</strong>
-                </div>
-                {completedOrder.changeDue !== null && (
-                  <div className="receipt-row">
-                    <span>Change Due</span>
-                    <strong>{formatLKR(completedOrder.changeDue)}</strong>
-                  </div>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="payment-body">
-              <div className="payment-summary">
-                <span className="order-id-pill num">{orderId}</span>
-                <strong className="num">{formatLKR(summary.total)}</strong>
-              </div>
-
-              <div className="payment-grid" role="radiogroup" aria-label="Payment method">
-                {PAYMENT_OPTIONS.map((opt) => {
-                  const selected = paymentMethod === opt.method;
-                  return (
-                    <button
-                      key={opt.method}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      className={`payment-option${selected ? " is-selected" : ""}`}
-                      disabled={placing}
-                      onClick={() => setPaymentMethod(opt.method)}
-                    >
-                      <span className="payment-icon" aria-hidden="true">
-                        {opt.method === "Cash" ? (
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="2" y="6" width="20" height="12" rx="2" />
-                            <circle cx="12" cy="12" r="2.5" />
-                            <path d="M6 12h.01M18 12h.01" />
-                          </svg>
-                        ) : opt.method === "Card" ? (
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="2" y="5" width="20" height="14" rx="2" />
-                            <path d="M2 10h20M6 15h4" />
-                          </svg>
-                        ) : (
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M3 7h11v10H3zM14 10h4l3 3v4h-7v-7z" />
-                            <circle cx="7.5" cy="18" r="1.5" />
-                            <circle cx="17.5" cy="18" r="1.5" />
-                          </svg>
-                        )}
-                      </span>
-                      <span className="payment-text">
-                        <strong>{opt.label}</strong>
-                        <span>{opt.sub}</span>
-                      </span>
-                      <span className="payment-radio" aria-hidden="true" />
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="payment-extra">
-                {paymentMethod === "Cash" ? (
-                  <div className="payment-cash-box">
-                    <label className="field-label" htmlFor="cash-received">
-                      Cash Received (optional)
-                    </label>
-                    <input
-                      id="cash-received"
-                      name="cashReceived"
-                      className="input num"
-                      type="number"
-                      inputMode="decimal"
-                      min="0"
-                      step="10"
-                      placeholder={`e.g. ${Math.ceil(summary.total / 500) * 500}`}
-                      value={cashReceived}
-                      disabled={placing}
-                      onChange={(e) => setCashReceived(e.target.value)}
-                    />
-                    {changeDue !== null && (
-                      <p className={changeDue < 0 ? "field-error" : "payment-change num"}>
-                        {changeDue < 0
-                          ? `Short by ${formatLKR(Math.abs(changeDue))}`
-                          : `Change due: ${formatLKR(changeDue)}`}
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <div className="payment-hint">
-                    {paymentMethod === "Card"
-                      ? "Ready for card tap, chip, or swipe on the POS terminal."
-                      : "Rider will collect cash upon delivery at the customer's address."}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-        </Modal>
-      )}
-
-      {completedOrder && (
-        <div className="print-only">
-          <ThermalBill
-            orderId={completedOrder.orderId}
-            orderType={completedOrder.orderType}
-            tableNo={completedOrder.tableNo}
-            deliveryInfo={completedOrder.deliveryInfo}
-            items={completedOrder.items}
-            subtotal={completedOrder.subtotal}
-            discount={completedOrder.discount}
-            voucherCode={completedOrder.voucherCode}
-            voucherLabel={completedOrder.voucherLabel}
-            tax={completedOrder.tax}
-            total={completedOrder.total}
-            paymentMethod={completedOrder.paymentMethod}
-            changeDue={completedOrder.changeDue}
-            timestamp={completedOrder.timestamp}
-          />
-        </div>
+        <PaymentModal
+          orderId={orderId}
+          orderType={orderType}
+          tableNo={tableNo}
+          deliveryInfo={deliveryInfo}
+          items={items}
+          itemCount={summary.count}
+          subtotal={summary.subtotal}
+          discount={summary.discount}
+          voucherCode={appliedVoucher?.code}
+          voucherLabel={appliedVoucher?.label}
+          tax={summary.tax}
+          total={summary.total}
+          placing={placing}
+          onConfirm={onProceed}
+          onClose={() => setPaymentOpen(false)}
+        />
       )}
 
       {receiptOpen && (
