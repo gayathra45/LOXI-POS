@@ -298,12 +298,14 @@ export function ProductForm({ formId, product, existingProducts, submitting, onS
       return;
     }
 
-    const base = Object.fromEntries(
-      FORM_FIELDS.map((f) => [
-        f.name,
-        f.control === "number" ? Number(effectiveValues[f.name]) : effectiveValues[f.name].trim(),
-      ]),
-    ) as unknown as ProductInput;
+    const base: ProductInput = {
+      name: effectiveValues.name.trim(),
+      sku: effectiveValues.sku.trim(),
+      category: effectiveValues.category,
+      price: Number(effectiveValues.price),
+      stock: Number(effectiveValues.stock),
+      status: effectiveValues.status === "Inactive" ? "Inactive" : "Active",
+    };
 
     const trimmedDesc = description.trim();
     const trimmedImg = image.trim();
