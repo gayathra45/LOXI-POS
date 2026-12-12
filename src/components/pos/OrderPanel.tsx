@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Voucher } from "../../hooks/useCart";
-import type { CartItem, DeliveryInfo, OrderType, Product, ProductSize } from "../../types/product";
+import type {
+  CartItem,
+  DeliveryInfo,
+  OrderType,
+  PaymentMethod,
+  Product,
+  ProductSize,
+} from "../../types/product";
 import { formatLKR } from "../../utils/format";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
@@ -29,6 +36,27 @@ const PRESET_DISCOUNTS = [
   { label: "20%", rate: 0.2 },
 ] as const;
 const CUSTOM_DISCOUNT_OPTION = "__more__";
+
+const PAYMENT_OPTIONS: readonly {
+  method: PaymentMethod;
+  label: string;
+  sub: string;
+}[] = [
+  { method: "Cash", label: "Cash", sub: "Pay with cash at counter" },
+  { method: "Card", label: "Card", sub: "Visa, Mastercard or debit" },
+  { method: "COD", label: "COD", sub: "Cash on delivery" },
+];
+
+interface CompletedOrderSnapshot {
+  orderId: string;
+  orderType: OrderType;
+  tableNo: string;
+  deliveryInfo: DeliveryInfo;
+  paymentMethod: PaymentMethod;
+  itemCount: number;
+  total: number;
+  changeDue: number | null;
+}
 
 interface OrderPanelProps {
   orderId: string;
@@ -60,7 +88,7 @@ interface OrderPanelProps {
   onIncrement: (product: Product, size?: ProductSize) => void;
   onDecrement: (key: string) => void;
   onClear: () => void;
-  onProceed: () => Promise<void>;
+  onProceed: (paymentMethod: PaymentMethod) => Promise<boolean>;
 }
 
 export function OrderPanel({
@@ -88,6 +116,10 @@ export function OrderPanel({
   onProceed,
 }: OrderPanelProps) {
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
+  const [cashReceived, setCashReceived] = useState("");
+  const [completedOrder, setCompletedOrder] = useState<CompletedOrderSnapshot | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [promoOpen, setPromoOpen] = useState(false);
   const [discountOpen, setDiscountOpen] = useState(false);
@@ -236,7 +268,39 @@ export function OrderPanel({
       }
     }
     setDeliveryError(null);
-    void onProceed();
+    setPaymentMethod(orderType === "Delivery" ? "COD" : "Cash");
+    setCashReceived("");
+    setCompletedOrder(null);
+    setPaymentOpen(true);
+  };
+
+  const parsedCash = Number(cashReceived);
+  const changeDue =
+    paymentMethod === "Cash" && cashReceived.trim() !== "" && Number.isFinite(parsedCash)
+      ? parsedCash - summary.total
+      : null;
+
+  const handleConfirmPayment = async () => {
+    const snapshot: CompletedOrderSnapshot = {
+      orderId,
+      orderType,
+      tableNo,
+      deliveryInfo: { ...deliveryInfo },
+      paymentMethod,
+      itemCount: summary.count,
+      total: summary.total,
+      changeDue: changeDue !== null && changeDue >= 0 ? changeDue : null,
+    };
+    const ok = await onProceed(paymentMethod);
+    if (ok) {
+      setCompletedOrder(snapshot);
+    }
+  };
+
+  const closePaymentModal = () => {
+    if (placing) return;
+    setPaymentOpen(false);
+    setCompletedOrder(null);
   };
 
   const empty = items.length === 0;
@@ -766,6 +830,172 @@ export function OrderPanel({
           </Button>
         </div>
       </aside>
+
+      {paymentOpen && (
+        <Modal
+          title={completedOrder ? "Order Successful" : "Select Payment Method"}
+          size="sm"
+          dismissible={!placing}
+          onClose={closePaymentModal}
+          footer={
+            completedOrder ? (
+              <>
+                <Button variant="secondary" onClick={() => window.print()}>
+                  Print Receipt
+                </Button>
+                <Button variant="primary" onClick={closePaymentModal}>
+                  New Order
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="secondary" disabled={placing} onClick={closePaymentModal}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  loading={placing}
+                  disabled={changeDue !== null && changeDue < 0}
+                  onClick={handleConfirmPayment}
+                >
+                  Complete Order
+                </Button>
+              </>
+            )
+          }
+        >
+          {completedOrder ? (
+            <div className="order-success">
+              <span className="order-success-icon" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+              </span>
+              <h3>Order Placed Successfully</h3>
+              <p className="order-success-sub">
+                Sent to LoxiPOS Kitchen and inventory updated.
+              </p>
+              <div className="order-success-card">
+                <div className="receipt-row">
+                  <span>Order ID</span>
+                  <strong>{completedOrder.orderId}</strong>
+                </div>
+                <div className="receipt-row">
+                  <span>Order Type</span>
+                  <strong>
+                    {completedOrder.orderType}
+                    {completedOrder.orderType === "Dine in" && completedOrder.tableNo
+                      ? ` · ${completedOrder.tableNo}`
+                      : ""}
+                  </strong>
+                </div>
+                {completedOrder.orderType === "Delivery" && completedOrder.deliveryInfo.name && (
+                  <div className="receipt-row">
+                    <span>Recipient</span>
+                    <strong>{completedOrder.deliveryInfo.name}</strong>
+                  </div>
+                )}
+                <div className="receipt-row">
+                  <span>Payment</span>
+                  <strong>{completedOrder.paymentMethod}</strong>
+                </div>
+                <div className="receipt-row">
+                  <span>Items</span>
+                  <strong>{completedOrder.itemCount}</strong>
+                </div>
+                <div className="receipt-row order-success-total">
+                  <span>Total Paid</span>
+                  <strong>{formatLKR(completedOrder.total)}</strong>
+                </div>
+                {completedOrder.changeDue !== null && (
+                  <div className="receipt-row">
+                    <span>Change Due</span>
+                    <strong>{formatLKR(completedOrder.changeDue)}</strong>
+                  </div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="payment-body">
+              <div className="payment-summary">
+                <span className="order-id-pill num">{orderId}</span>
+                <strong className="num">{formatLKR(summary.total)}</strong>
+              </div>
+
+              <div className="payment-grid" role="radiogroup" aria-label="Payment method">
+                {PAYMENT_OPTIONS.map((opt) => {
+                  const selected = paymentMethod === opt.method;
+                  return (
+                    <button
+                      key={opt.method}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      className={`payment-option${selected ? " is-selected" : ""}`}
+                      disabled={placing}
+                      onClick={() => setPaymentMethod(opt.method)}
+                    >
+                      <span className="payment-icon" aria-hidden="true">
+                        {opt.method === "Cash" ? (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="2" y="6" width="20" height="12" rx="2" />
+                            <circle cx="12" cy="12" r="2.5" />
+                            <path d="M6 12h.01M18 12h.01" />
+                          </svg>
+                        ) : opt.method === "Card" ? (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <rect x="2" y="5" width="20" height="14" rx="2" />
+                            <path d="M2 10h20M6 15h4" />
+                          </svg>
+                        ) : (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 7h11v10H3zM14 10h4l3 3v4h-7v-7z" />
+                            <circle cx="7.5" cy="18" r="1.5" />
+                            <circle cx="17.5" cy="18" r="1.5" />
+                          </svg>
+                        )}
+                      </span>
+                      <span className="payment-text">
+                        <strong>{opt.label}</strong>
+                        <span>{opt.sub}</span>
+                      </span>
+                      <span className="payment-radio" aria-hidden="true" />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {paymentMethod === "Cash" && (
+                <div className="payment-cash-box">
+                  <label className="field-label" htmlFor="cash-received">
+                    Cash Received (optional)
+                  </label>
+                  <input
+                    id="cash-received"
+                    name="cashReceived"
+                    className="input num"
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="10"
+                    placeholder={`e.g. ${Math.ceil(summary.total / 500) * 500}`}
+                    value={cashReceived}
+                    disabled={placing}
+                    onChange={(e) => setCashReceived(e.target.value)}
+                  />
+                  {changeDue !== null && (
+                    <p className={changeDue < 0 ? "field-error" : "payment-change num"}>
+                      {changeDue < 0
+                        ? `Short by ${formatLKR(Math.abs(changeDue))}`
+                        : `Change due: ${formatLKR(changeDue)}`}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </Modal>
+      )}
 
       {receiptOpen && (
         <Modal

@@ -15,7 +15,7 @@ import { Toast } from "../components/ui/Toast";
 import type { useCart } from "../hooks/useCart";
 import { useProducts } from "../hooks/useProducts";
 import { useToast } from "../hooks/useToast";
-import type { Product, ProductInput } from "../types/product";
+import type { PaymentMethod, Product, ProductInput } from "../types/product";
 import { formatLKR } from "../utils/format";
 
 type ModalState = { mode: "closed" } | { mode: "create" } | { mode: "edit"; product: Product };
@@ -70,8 +70,8 @@ export function ProductsPage({
     }
   };
 
-  const handleProceedOrder = async () => {
-    if (cart.items.length === 0) return;
+  const handleProceedOrder = async (paymentMethod: PaymentMethod): Promise<boolean> => {
+    if (cart.items.length === 0) return false;
     setPlacingOrder(true);
     try {
       const totalsByProduct = new Map<number, number>();
@@ -87,9 +87,11 @@ export function ProductsPage({
       );
       cart.completeOrder();
       setMobileCartOpen(false);
-      toast.success(`Order ${placedId} placed (${cart.orderType})`);
+      toast.success(`Order ${placedId} paid via ${paymentMethod}`);
+      return true;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not place order");
+      return false;
     } finally {
       setPlacingOrder(false);
     }
