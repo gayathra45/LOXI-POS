@@ -60,7 +60,8 @@
   --radius-pill: 999px;
 
   /* Layout */
-  --rail-width: 6rem;
+  --rail-width: 5.5rem;
+  --rail-bg: #18191f;
   --order-panel-width: 22.5rem;
   --control-height: 2.625rem;
 }
@@ -102,4 +103,5 @@
   --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 20px 40px rgba(15, 23, 42, 0.16);
   --backdrop: rgba(15, 23, 42, 0.45);
+  --rail-bg: #ea580c;
 }
