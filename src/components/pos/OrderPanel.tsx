@@ -68,10 +68,12 @@ export function OrderPanel({
   onProceed,
 }: OrderPanelProps) {
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isCustomTable, setIsCustomTable] = useState(
     () => !(PRESET_TABLES as readonly string[]).includes(tableNo),
   );
   const customInputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isCustomTable) {
@@ -79,7 +81,26 @@ export function OrderPanel({
     }
   }, [isCustomTable]);
 
+  useEffect(() => {
+    if (!dropdownOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDropdownOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [dropdownOpen]);
+
   const handleTableSelect = (value: string) => {
+    setDropdownOpen(false);
     if (value === CUSTOM_TABLE_OPTION) {
       setIsCustomTable(true);
       if ((PRESET_TABLES as readonly string[]).includes(tableNo)) {
@@ -130,22 +151,85 @@ export function OrderPanel({
         </div>
 
         {orderType === "Dine in" && (
-          <div className="table-picker">
-            <select
-              id="order-table-select"
-              name="tableSelect"
-              className="select"
-              aria-label="Select table"
-              value={isCustomTable ? CUSTOM_TABLE_OPTION : tableNo}
-              onChange={(e) => handleTableSelect(e.target.value)}
-            >
-              {PRESET_TABLES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-              <option value={CUSTOM_TABLE_OPTION}>Custom...</option>
-            </select>
+          <div className="table-picker" ref={dropdownRef}>
+            <div className="custom-select">
+              <button
+                type="button"
+                id="order-table-select"
+                className={`custom-select-trigger${dropdownOpen ? " is-open" : ""}`}
+                aria-haspopup="listbox"
+                aria-expanded={dropdownOpen}
+                aria-label="Select table"
+                onClick={() => setDropdownOpen((o) => !o)}
+              >
+                <span className="custom-select-value">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M4 10h16M6 10v9M18 10v9M9 6h6a2 2 0 0 1 2 2v2H7V8a2 2 0 0 1 2-2z" />
+                  </svg>
+                  <span>{isCustomTable ? (tableNo.trim() || "Custom table...") : tableNo}</span>
+                </span>
+                <svg
+                  className={`custom-select-chevron${dropdownOpen ? " is-open" : ""}`}
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
+
+              {dropdownOpen && (
+                <div className="custom-select-menu" role="listbox" aria-label="Tables">
+                  {PRESET_TABLES.map((t) => {
+                    const selected = !isCustomTable && tableNo === t;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        className={`custom-select-option${selected ? " is-selected" : ""}`}
+                        onClick={() => handleTableSelect(t)}
+                      >
+                        <span>{t}</span>
+                        {selected && (
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M20 6L9 17l-5-5" />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                  <div className="custom-select-divider" />
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isCustomTable}
+                    className={`custom-select-option custom-select-option--custom${isCustomTable ? " is-selected" : ""}`}
+                    onClick={() => handleTableSelect(CUSTOM_TABLE_OPTION)}
+                  >
+                    <span className="custom-select-value">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                      </svg>
+                      <span>Custom...</span>
+                    </span>
+                    {isCustomTable && (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M20 6L9 17l-5-5" />
+                      </svg>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+
             {isCustomTable && (
               <input
                 ref={customInputRef}
