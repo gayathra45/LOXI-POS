@@ -1,7 +1,7 @@
 import { CATEGORIES, type Product, type ProductInput } from "../types/product";
 
 /** Raw form values: every field is edited as a string. */
-export type FormValues = { [K in keyof ProductInput]: string };
+export type FormValues = { [K in keyof ProductInput]-?: string };
 export type FormErrors = Partial<Record<keyof ProductInput, string>>;
 
 export interface ValidationContext {
