@@ -63,6 +63,17 @@ export function getStockLevel(stock: number): StockLevel {
   return "ok";
 }
 
+function availabilityRank(product: Product): number {
+  if (product.status === "Active" && product.stock > 0) return 0;
+  if (product.status === "Active" && product.stock === 0) return 1;
+  return 2;
+}
+
+/** Sorts menu items so Active & in-stock appear first, then Out of Stock, then Inactive. */
+export function sortByAvailability(products: readonly Product[]): Product[] {
+  return [...products].sort((a, b) => availabilityRank(a) - availabilityRank(b));
+}
+
 export function computeStats(products: readonly Product[]): ProductStats {
   return {
     total: products.length,

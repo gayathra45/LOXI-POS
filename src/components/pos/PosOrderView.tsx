@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { makeCartKey } from "../../hooks/useCart";
 import { CATEGORIES, type Product, type ProductSize } from "../../types/product";
 import { formatLKR } from "../../utils/format";
-import { getStockLevel } from "../../utils/productUtils";
+import { getStockLevel, sortByAvailability } from "../../utils/productUtils";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
@@ -167,6 +167,7 @@ export function PosOrderView({
   onDecrement,
 }: PosMenuProps) {
   const allCategories = ["", ...CATEGORIES];
+  const orderedProducts = useMemo(() => sortByAvailability(products), [products]);
 
   return (
     <div className="pos-menu-col">
@@ -198,7 +199,7 @@ export function PosOrderView({
             <div key={i} className="skeleton skeleton--card" />
           ))}
         </div>
-      ) : products.length === 0 ? (
+      ) : orderedProducts.length === 0 ? (
         <div className="table-card">
           <EmptyState
             title="No menu items found"
@@ -214,7 +215,7 @@ export function PosOrderView({
         </div>
       ) : (
         <div className="food-grid">
-          {products.map((product) => (
+          {orderedProducts.map((product) => (
             <FoodCard
               key={product.id}
               product={product}
