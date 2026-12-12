@@ -3,6 +3,7 @@ import {
   createProduct,
   deleteProduct,
   getProducts,
+  placeOrder,
   updateProduct,
 } from "../services/productService";
 import type { Product, ProductInput, ProductStatus } from "../types/product";
@@ -110,12 +111,21 @@ export function useProducts() {
     setResults(drop);
   }, []);
 
+  const checkout = useCallback(async (items: readonly { productId: number; quantity: number }[]) => {
+    const updatedCatalog = await placeOrder(items);
+    const byId = new Map(updatedCatalog.map((p) => [p.id, p]));
+    setCatalog(updatedCatalog);
+    setResults((prev) => prev.map((p) => byId.get(p.id) ?? p));
+    return updatedCatalog;
+  }, []);
+
   return {
     filters,
     filtersActive: hasActiveFilters(filters),
     slice,
     stats,
     catalog,
+    filtered,
     page: slice.page,
     setPage,
     setSearch,
@@ -128,6 +138,7 @@ export function useProducts() {
     create,
     update,
     remove,
+    checkout,
     isCatalogEmpty: !loading && !error && catalog.length === 0 && !hasActiveFilters(filters),
   };
 }
