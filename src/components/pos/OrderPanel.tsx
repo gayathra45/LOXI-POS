@@ -965,33 +965,41 @@ export function OrderPanel({
                 })}
               </div>
 
-              {paymentMethod === "Cash" && (
-                <div className="payment-cash-box">
-                  <label className="field-label" htmlFor="cash-received">
-                    Cash Received (optional)
-                  </label>
-                  <input
-                    id="cash-received"
-                    name="cashReceived"
-                    className="input num"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="10"
-                    placeholder={`e.g. ${Math.ceil(summary.total / 500) * 500}`}
-                    value={cashReceived}
-                    disabled={placing}
-                    onChange={(e) => setCashReceived(e.target.value)}
-                  />
-                  {changeDue !== null && (
-                    <p className={changeDue < 0 ? "field-error" : "payment-change num"}>
-                      {changeDue < 0
-                        ? `Short by ${formatLKR(Math.abs(changeDue))}`
-                        : `Change due: ${formatLKR(changeDue)}`}
-                    </p>
-                  )}
-                </div>
-              )}
+              <div className="payment-extra">
+                {paymentMethod === "Cash" ? (
+                  <div className="payment-cash-box">
+                    <label className="field-label" htmlFor="cash-received">
+                      Cash Received (optional)
+                    </label>
+                    <input
+                      id="cash-received"
+                      name="cashReceived"
+                      className="input num"
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="10"
+                      placeholder={`e.g. ${Math.ceil(summary.total / 500) * 500}`}
+                      value={cashReceived}
+                      disabled={placing}
+                      onChange={(e) => setCashReceived(e.target.value)}
+                    />
+                    {changeDue !== null && (
+                      <p className={changeDue < 0 ? "field-error" : "payment-change num"}>
+                        {changeDue < 0
+                          ? `Short by ${formatLKR(Math.abs(changeDue))}`
+                          : `Change due: ${formatLKR(changeDue)}`}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="payment-hint">
+                    {paymentMethod === "Card"
+                      ? "Ready for card tap, chip, or swipe on the POS terminal."
+                      : "Rider will collect cash upon delivery at the customer's address."}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </Modal>
