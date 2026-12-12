@@ -23,8 +23,8 @@ interface FormFieldConfig {
 
 /** Add a new field here (plus the type, data and validator) to show it in the form. */
 export const FORM_FIELDS: readonly FormFieldConfig[] = [
-  { name: "name", label: "Product name", control: "text", placeholder: "e.g. Wireless Mouse", fullWidth: true },
-  { name: "sku", label: "SKU", control: "text", placeholder: "e.g. WM-001" },
+  { name: "name", label: "Dish / Product name", control: "text", placeholder: "e.g. Classic Margherita", fullWidth: true },
+  { name: "sku", label: "SKU", control: "text", placeholder: "e.g. PZ-001" },
   { name: "category", label: "Category", control: "select", options: CATEGORIES },
   { name: "price", label: "Price (LKR)", control: "number", placeholder: "0.00", step: "0.01", min: "0" },
   { name: "stock", label: "Stock", control: "number", placeholder: "0", step: "1", min: "0" },
@@ -37,10 +37,16 @@ function toFormValues(product: Product | null): FormValues {
   ) as FormValues;
 }
 
-function toProductInput(values: FormValues): ProductInput {
-  return Object.fromEntries(
-    FORM_FIELDS.map((f) => [f.name, f.control === "number" ? Number(values[f.name]) : values[f.name].trim()]),
+function toProductInput(values: FormValues, existing: Product | null): ProductInput {
+  const base = Object.fromEntries(
+    FORM_FIELDS.map((f) => [
+      f.name,
+      f.control === "number" ? Number(values[f.name]) : values[f.name].trim(),
+    ]),
   ) as ProductInput;
+  if (existing?.description) base.description = existing.description;
+  if (existing?.image) base.image = existing.image;
+  return base;
 }
 
 interface ProductFormProps {
@@ -93,7 +99,7 @@ export function ProductForm({ formId, product, existingProducts, submitting, onS
       focusField(invalid);
       return;
     }
-    const serverErrors = await onSubmit(toProductInput(values));
+    const serverErrors = await onSubmit(toProductInput(values, product));
     if (serverErrors) {
       setErrors(serverErrors);
       const bad = firstInvalid(serverErrors);

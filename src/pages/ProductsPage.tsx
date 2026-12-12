@@ -1,5 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PageHeader } from "../components/layout/PageHeader";
+import type { ActiveView } from "../components/layout/Sidebar";
+import { OrderPanel } from "../components/pos/OrderPanel";
+import { PosOrderView } from "../components/pos/PosOrderView";
 import { ProductFilters } from "../components/products/ProductFilters";
 import { ProductModal } from "../components/products/ProductModal";
 import { ProductTable } from "../components/products/ProductTable";
@@ -10,20 +13,45 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { Pagination } from "../components/ui/Pagination";
 import { Toast } from "../components/ui/Toast";
+import type { useCart } from "../hooks/useCart";
 import { useProducts } from "../hooks/useProducts";
+import type { Theme } from "../hooks/useTheme";
 import { useToast } from "../hooks/useToast";
 import type { Product, ProductInput } from "../types/product";
+import { formatLKR } from "../utils/format";
 
 type ModalState = { mode: "closed" } | { mode: "create" } | { mode: "edit"; product: Product };
 
-export function ProductsPage() {
+interface ProductsPageProps {
+  activeView: ActiveView;
+  onSelectView: (view: ActiveView) => void;
+  theme: Theme;
+  onToggleTheme: () => void;
+  cart: ReturnType<typeof useCart>;
+}
+
+export function ProductsPage({
+  activeView,
+  onSelectView,
+  theme,
+  onToggleTheme,
+  cart,
+}: ProductsPageProps) {
   const products = useProducts();
   const toast = useToast();
   const [modal, setModal] = useState<ModalState>({ mode: "closed" });
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
   const { slice, loading, error, filters, filtersActive } = products;
+
+  useEffect(() => {
+    if (products.catalog.length > 0) {
+      cart.syncCatalog(products.catalog);
+    }
+  }, [products.catalog, cart.syncCatalog]);
 
   const handleSave = async (input: ProductInput) => {
     if (modal.mode === "edit") {
@@ -50,78 +78,223 @@ export function ProductsPage() {
     }
   };
 
+  const handleProceedOrder = async () => {
+    if (cart.items.length === 0) return;
+    setPlacingOrder(true);
+    try {
+      await products.checkout(
+        cart.items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+      );
+      cart.clearCart();
+      setMobileCartOpen(false);
+      toast.success(`Order placed (${cart.orderType})`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not place order");
+    } finally {
+      setPlacingOrder(false);
+    }
+  };
+
   const showEmpty = !loading && !error && slice.totalItems === 0;
 
   return (
-    <>
-      <PageHeader
-        title="Products"
-        subtitle="Manage your catalog, pricing and stock levels."
-        actions={
-          <Button variant="primary" onClick={() => setModal({ mode: "create" })}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
+    <div className="workspace">
+      <header className="topbar">
+        <div className="topbar-profile">
+          <span className="avatar" aria-hidden="true">
+            LP
+          </span>
+          <div className="profile-meta">
+            <p className="profile-name">LoxiPOS Kitchen</p>
+            <p className="profile-sub">Cashier #01 · Colombo</p>
+          </div>
+        </div>
+
+        <div className="topbar-center">
+          <div className="search search--pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.3-4.3" />
             </svg>
-            Add Product
-          </Button>
-        }
-      />
+            <input
+              id="global-search"
+              name="globalSearch"
+              className="input"
+              type="search"
+              aria-label="Search menu items by name or SKU"
+              placeholder="Search dish by name or SKU..."
+              value={filters.search}
+              onChange={(e) => products.setSearch(e.target.value)}
+            />
+          </div>
+        </div>
 
-      <StatsCards stats={products.stats} />
+        <div className="topbar-actions">
+          <div className="mode-tabs" role="tablist" aria-label="Workspace view">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "pos"}
+              className={`mode-tab${activeView === "pos" ? " is-active" : ""}`}
+              onClick={() => onSelectView("pos")}
+            >
+              POS Order
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === "products"}
+              className={`mode-tab${activeView === "products" ? " is-active" : ""}`}
+              onClick={() => onSelectView("products")}
+            >
+              Products
+            </button>
+          </div>
 
-      <ProductFilters
-        filters={filters}
-        active={filtersActive}
-        onSearchChange={products.setSearch}
-        onCategoryChange={products.setCategory}
-        onStatusChange={products.setStatus}
-        onClear={products.clearFilters}
-      />
-
-      {error && <ErrorBanner message={error} onRetry={products.reload} />}
-
-      {!error && (
-        <section className="table-card" aria-label="Products">
-          {showEmpty ? (
-            filtersActive ? (
-              <EmptyState
-                title="No products found"
-                description="Nothing matches your current search or filters."
-                action={<Button onClick={products.clearFilters}>Clear filters</Button>}
-              />
+          <button
+            type="button"
+            className="theme-toggle"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            onClick={onToggleTheme}
+          >
+            {theme === "dark" ? (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+              </svg>
             ) : (
-              <EmptyState
-                title="Add your first product"
-                description="Your catalog is empty. Add a product to get started."
-                action={
-                  <Button variant="primary" onClick={() => setModal({ mode: "create" })}>
-                    Add your first product
-                  </Button>
-                }
-              />
-            )
-          ) : (
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+              </svg>
+            )}
+            <span>{theme === "dark" ? "Light" : "Dark"}</span>
+          </button>
+        </div>
+      </header>
+
+      <main className="main">
+        {error && <ErrorBanner message={error} onRetry={products.reload} />}
+
+        {activeView === "pos" ? (
+          !error && (
             <>
-              <ProductTable
-                products={slice.items}
-                loading={loading}
-                onEdit={(product) => setModal({ mode: "edit", product })}
-                onDelete={setToDelete}
-              />
-              {!loading && (
-                <Pagination
-                  page={slice.page}
-                  totalPages={slice.totalPages}
-                  from={slice.from}
-                  to={slice.to}
-                  totalItems={slice.totalItems}
-                  onPageChange={products.setPage}
+              <div className="pos-layout">
+                <PosOrderView
+                  products={products.filtered}
+                  selectedCategory={filters.category}
+                  loading={loading}
+                  filtersActive={filtersActive}
+                  getQuantity={cart.getQuantity}
+                  onSelectCategory={products.setCategory}
+                  onClearFilters={products.clearFilters}
+                  onAdd={cart.addItem}
+                  onDecrement={cart.decrementItem}
                 />
-              )}
+
+                <OrderPanel
+                  items={cart.items}
+                  orderType={cart.orderType}
+                  tableNo={cart.tableNo}
+                  discountRate={cart.discountRate}
+                  summary={cart.summary}
+                  mobileOpen={mobileCartOpen}
+                  placing={placingOrder}
+                  onCloseMobile={() => setMobileCartOpen(false)}
+                  onOrderTypeChange={cart.setOrderType}
+                  onTableNoChange={cart.setTableNo}
+                  onDiscountChange={cart.setDiscountRate}
+                  onIncrement={cart.addItem}
+                  onDecrement={cart.decrementItem}
+                  onClear={cart.clearCart}
+                  onProceed={handleProceedOrder}
+                />
+              </div>
+
+              <button
+                type="button"
+                className="mobile-cart-bar"
+                aria-label="Open current order"
+                onClick={() => setMobileCartOpen(true)}
+              >
+                <span>
+                  View Order ({cart.summary.count}{" "}
+                  {cart.summary.count === 1 ? "item" : "items"})
+                </span>
+                <span className="num">{formatLKR(cart.summary.total)}</span>
+              </button>
             </>
-          )}
-        </section>
-      )}
+          )
+        ) : (
+          <>
+            <PageHeader
+              title="Menu & Products"
+              subtitle="Manage dishes, LKR pricing, stock levels, and availability."
+              actions={
+                <Button variant="primary" onClick={() => setModal({ mode: "create" })}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                  Add Product
+                </Button>
+              }
+            />
+
+            <StatsCards stats={products.stats} />
+
+            <ProductFilters
+              filters={filters}
+              active={filtersActive}
+              onSearchChange={products.setSearch}
+              onCategoryChange={products.setCategory}
+              onStatusChange={products.setStatus}
+              onClear={products.clearFilters}
+            />
+
+            {!error && (
+              <section className="table-card" aria-label="Products">
+                {showEmpty ? (
+                  filtersActive ? (
+                    <EmptyState
+                      title="No products found"
+                      description="Nothing matches your current search or filters."
+                      action={<Button onClick={products.clearFilters}>Clear filters</Button>}
+                    />
+                  ) : (
+                    <EmptyState
+                      title="Add your first product"
+                      description="Your menu catalog is empty. Add a dish to get started."
+                      action={
+                        <Button variant="primary" onClick={() => setModal({ mode: "create" })}>
+                          Add your first product
+                        </Button>
+                      }
+                    />
+                  )
+                ) : (
+                  <>
+                    <ProductTable
+                      products={slice.items}
+                      loading={loading}
+                      onEdit={(product) => setModal({ mode: "edit", product })}
+                      onDelete={setToDelete}
+                    />
+                    {!loading && (
+                      <Pagination
+                        page={slice.page}
+                        totalPages={slice.totalPages}
+                        from={slice.from}
+                        to={slice.to}
+                        totalItems={slice.totalItems}
+                        onPageChange={products.setPage}
+                      />
+                    )}
+                  </>
+                )}
+              </section>
+            )}
+          </>
+        )}
+      </main>
 
       {modal.mode !== "closed" && (
         <ProductModal
@@ -144,7 +317,6 @@ export function ProductsPage() {
       )}
 
       <Toast toasts={toast.toasts} onDismiss={toast.dismiss} />
-    </>
+    </div>
   );
 }
-

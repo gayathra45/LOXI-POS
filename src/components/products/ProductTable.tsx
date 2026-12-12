@@ -16,7 +16,21 @@ export interface ProductColumn {
 
 /** Add a new column here (plus the type + data) to show a new field. */
 export const PRODUCT_COLUMNS: readonly ProductColumn[] = [
-  { key: "name", header: "Product", className: "cell-strong", render: (p) => p.name },
+  {
+    key: "name",
+    header: "Product",
+    className: "cell-strong",
+    render: (p) => (
+      <div className="product-cell">
+        {p.image ? (
+          <img className="product-thumb" src={p.image} alt="" loading="lazy" />
+        ) : (
+          <span className="product-thumb food-fallback" aria-hidden="true" />
+        )}
+        <span>{p.name}</span>
+      </div>
+    ),
+  },
   { key: "sku", header: "SKU", className: "is-mono", render: (p) => p.sku },
   { key: "category", header: "Category", render: (p) => p.category },
   { key: "price", header: "Price", numeric: true, render: (p) => formatLKR(p.price) },
