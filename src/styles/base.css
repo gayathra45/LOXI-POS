@@ -278,6 +278,13 @@ button {
   transition: background-color 0.2s ease;
 }
 
+.workspace-primary {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 @media (min-width: 1025px) {
   html,
   body,
@@ -289,6 +296,16 @@ button {
   .workspace {
     height: 100vh;
     min-height: 0;
+    overflow: hidden;
+  }
+
+  .workspace--pos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--order-panel-width);
+  }
+
+  .workspace-primary {
+    height: 100vh;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin;
