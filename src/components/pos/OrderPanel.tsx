@@ -20,11 +20,14 @@ const PRESET_TABLES = [
   "Patio 02",
 ] as const;
 const CUSTOM_TABLE_OPTION = "__custom__";
-const DISCOUNTS = [
+const PRESET_DISCOUNTS = [
   { label: "0%", rate: 0 },
   { label: "5%", rate: 0.05 },
   { label: "10%", rate: 0.1 },
+  { label: "15%", rate: 0.15 },
+  { label: "20%", rate: 0.2 },
 ] as const;
+const CUSTOM_DISCOUNT_OPTION = "__more__";
 
 interface OrderPanelProps {
   orderId: string;
@@ -73,11 +76,16 @@ export function OrderPanel({
 }: OrderPanelProps) {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [discountOpen, setDiscountOpen] = useState(false);
+  const [isCustomDiscount, setIsCustomDiscount] = useState(false);
+  const [customDiscountText, setCustomDiscountText] = useState("");
   const [isCustomTable, setIsCustomTable] = useState(
     () => !(PRESET_TABLES as readonly string[]).includes(tableNo),
   );
   const customInputRef = useRef<HTMLInputElement>(null);
+  const customDiscountRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const discountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isCustomTable) {
@@ -86,14 +94,34 @@ export function OrderPanel({
   }, [isCustomTable]);
 
   useEffect(() => {
-    if (!dropdownOpen) return;
+    if (isCustomDiscount) {
+      customDiscountRef.current?.focus();
+    }
+  }, [isCustomDiscount]);
+
+  useEffect(() => {
+    if (items.length === 0) {
+      setIsCustomDiscount(false);
+      setCustomDiscountText("");
+      setDiscountOpen(false);
+    }
+  }, [items.length]);
+
+  useEffect(() => {
+    if (!dropdownOpen && !discountOpen) return;
     const onPointerDown = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+      if (dropdownOpen && dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setDropdownOpen(false);
+      }
+      if (discountOpen && discountRef.current && !discountRef.current.contains(e.target as Node)) {
+        setDiscountOpen(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDropdownOpen(false);
+      if (e.key === "Escape") {
+        setDropdownOpen(false);
+        setDiscountOpen(false);
+      }
     };
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKey);
@@ -101,7 +129,35 @@ export function OrderPanel({
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [dropdownOpen]);
+  }, [dropdownOpen, discountOpen]);
+
+  const handleDiscountSelect = (value: number | typeof CUSTOM_DISCOUNT_OPTION) => {
+    setDiscountOpen(false);
+    if (value === CUSTOM_DISCOUNT_OPTION) {
+      setIsCustomDiscount(true);
+      const pct = Math.round(discountRate * 100);
+      setCustomDiscountText(pct > 0 ? String(pct) : "");
+    } else {
+      setIsCustomDiscount(false);
+      setCustomDiscountText("");
+      onDiscountChange(value);
+    }
+  };
+
+  const handleCustomDiscountInput = (raw: string) => {
+    setCustomDiscountText(raw);
+    if (raw.trim() === "") {
+      onDiscountChange(0);
+      return;
+    }
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed)) {
+      const clamped = Math.min(100, Math.max(0, parsed));
+      onDiscountChange(clamped / 100);
+    }
+  };
+
+  const discountPctLabel = `${Math.round(discountRate * 100)}%`;
 
   const handleTableSelect = (value: string) => {
     setDropdownOpen(false);
@@ -346,21 +402,113 @@ export function OrderPanel({
         </div>
 
         <div className="order-totals">
-          <div className="discount-row">
-            <span className="total-line">Discount</span>
-            <div className="discount-pills" role="group" aria-label="Discount rate">
-              {DISCOUNTS.map((d) => (
+          <div className="discount-block" ref={discountRef}>
+            <div className="discount-row">
+              <span className="total-line">Discount</span>
+              <div className="custom-select custom-select--compact">
                 <button
-                  key={d.label}
                   type="button"
-                  className={`discount-pill${discountRate === d.rate ? " is-active" : ""}`}
+                  id="order-discount-select"
+                  className={`custom-select-trigger custom-select-trigger--sm${discountOpen ? " is-open" : ""}`}
+                  aria-haspopup="listbox"
+                  aria-expanded={discountOpen}
+                  aria-label="Select discount percentage"
                   disabled={empty || placing}
-                  onClick={() => onDiscountChange(d.rate)}
+                  onClick={() => setDiscountOpen((o) => !o)}
                 >
-                  {d.label}
+                  <span className="num">
+                    {isCustomDiscount ? `Custom (${discountPctLabel})` : discountPctLabel}
+                  </span>
+                  <svg
+                    className={`custom-select-chevron${discountOpen ? " is-open" : ""}`}
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
                 </button>
-              ))}
+
+                {discountOpen && (
+                  <div
+                    className="custom-select-menu custom-select-menu--up"
+                    role="listbox"
+                    aria-label="Discount percentages"
+                  >
+                    {PRESET_DISCOUNTS.map((d) => {
+                      const selected = !isCustomDiscount && discountRate === d.rate;
+                      return (
+                        <button
+                          key={d.label}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          className={`custom-select-option${selected ? " is-selected" : ""}`}
+                          onClick={() => handleDiscountSelect(d.rate)}
+                        >
+                          <span className="num">{d.label}</span>
+                          {selected && (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M20 6L9 17l-5-5" />
+                            </svg>
+                          )}
+                        </button>
+                      );
+                    })}
+                    <div className="custom-select-divider" />
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={isCustomDiscount}
+                      className={`custom-select-option custom-select-option--custom${isCustomDiscount ? " is-selected" : ""}`}
+                      onClick={() => handleDiscountSelect(CUSTOM_DISCOUNT_OPTION)}
+                    >
+                      <span className="custom-select-value">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                        </svg>
+                        <span>More...</span>
+                      </span>
+                      {isCustomDiscount && (
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M20 6L9 17l-5-5" />
+                        </svg>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
+
+            {isCustomDiscount && !empty && (
+              <div className="custom-pct-wrap">
+                <input
+                  ref={customDiscountRef}
+                  id="order-discount-custom"
+                  name="discountCustom"
+                  className="input custom-pct-input num"
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  max="100"
+                  step="1"
+                  aria-label="Custom discount percentage"
+                  placeholder="Enter custom % (0–100)"
+                  value={customDiscountText}
+                  disabled={placing}
+                  onChange={(e) => handleCustomDiscountInput(e.target.value)}
+                />
+                <span className="custom-pct-suffix" aria-hidden="true">
+                  %
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="total-line">
@@ -372,7 +520,7 @@ export function OrderPanel({
             <span>{formatLKR(summary.tax)}</span>
           </div>
           <div className="total-line">
-            <span>Discount</span>
+            <span>Discount{discountRate > 0 ? ` (${discountPctLabel})` : ""}</span>
             <span>−{formatLKR(summary.discount)}</span>
           </div>
           <div className="total-line total-line--grand">
