@@ -8,18 +8,26 @@ export interface Product {
   price: number;
   stock: number;
   status: ProductStatus;
+  description?: string;
+  image?: string;
 }
 
 export type ProductInput = Omit<Product, "id">;
 
 export const CATEGORIES = [
-  "Electronics",
-  "Accessories",
-  "Stationery",
-  "Beverages",
-  "Home",
-  "Groceries",
+  "Pizza",
+  "Burgers",
+  "Hot Drinks",
+  "Cold Drinks",
+  "Desserts",
+  "Sides",
 ] as const;
 
 export const LOW_STOCK_THRESHOLD = 5;
 
+export type OrderType = "Take away" | "Dine in" | "Delivery";
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
+}

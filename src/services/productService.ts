@@ -83,3 +83,23 @@ export async function deleteProduct(id: number): Promise<void> {
   if (!store.some((p) => p.id === id)) throw new Error(`Product ${id} not found`);
   store = store.filter((p) => p.id !== id);
 }
+
+export async function placeOrder(
+  items: readonly { productId: number; quantity: number }[],
+): Promise<Product[]> {
+  await delay();
+  maybeFail();
+  const map = new Map(items.map((i) => [i.productId, i.quantity]));
+  for (const [id, qty] of map) {
+    const prod = store.find((p) => p.id === id);
+    if (!prod) throw new Error("An item in your order is no longer available");
+    if (prod.stock < qty) {
+      throw new Error(`Only ${prod.stock} left for ${prod.name}`);
+    }
+  }
+  store = store.map((p) => {
+    const qty = map.get(p.id);
+    return qty ? { ...p, stock: Math.max(0, p.stock - qty) } : p;
+  });
+  return store.map((p) => ({ ...p }));
+}
