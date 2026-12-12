@@ -6,6 +6,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html,
@@ -421,14 +422,6 @@ button {
     box-shadow: none;
   }
 
-  .topbar {
-    border-radius: 0;
-  }
-
-  .sidebar {
-    z-index: 40;
-  }
-
   .mobile-bar {
     display: flex;
     align-items: center;
@@ -456,6 +449,7 @@ button {
     top: 0;
     bottom: 0;
     left: 0;
+    z-index: 40;
     width: 16rem;
     border-radius: 0 22px 22px 0;
     align-items: stretch;
@@ -537,6 +531,7 @@ button {
 
   .topbar {
     position: static;
+    border-radius: 0;
     flex-wrap: wrap;
     padding: var(--space-3) var(--space-4) var(--space-1);
   }
