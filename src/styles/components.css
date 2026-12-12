@@ -362,6 +362,7 @@
 }
 .food-badges .badge {
   background: rgba(12, 13, 16, 0.85);
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -382,6 +383,7 @@
   font-size: 0.68rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
@@ -1594,6 +1596,7 @@
   place-items: center;
   padding: var(--space-4);
   background: var(--backdrop);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   overflow-y: auto;
 }
@@ -1976,6 +1979,7 @@
   .modal-backdrop {
     position: static !important;
     background: transparent !important;
+    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     padding: 0 !important;
     display: block !important;
