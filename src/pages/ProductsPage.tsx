@@ -101,55 +101,46 @@ export function ProductsPage({
     <div className={`workspace${activeView === "pos" ? " workspace--pos" : ""}`}>
       <div className="workspace-primary">
         <header className="topbar">
-          <div className="topbar-profile">
-            <span className="avatar" aria-hidden="true">
-              LP
-            </span>
-            <div className="profile-meta">
-              <p className="profile-name">
-                {activeView === "pos" ? "LoxiPOS Kitchen" : "Menu & Products"}
-              </p>
-              <p className="profile-sub">
-                {activeView === "pos"
-                  ? "Cashier #01 · Colombo"
-                  : "Manage dishes, LKR pricing & stock"}
-              </p>
-            </div>
-          </div>
-
-          <div className="topbar-center">
-            <div className="search search--pill">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M21 21l-4.3-4.3" />
-              </svg>
+          <div className="topbar-search">
+            <div className="search search--pill search--icon-right">
               <input
                 id="global-search"
                 name="globalSearch"
                 className="input"
                 type="search"
-                aria-label="Search menu items by name or SKU"
-                placeholder="Search by name or SKU..."
+                aria-label="Search dish, category or SKU"
+                placeholder="Search dish, category or SKU"
                 value={filters.search}
                 onChange={(e) => products.setSearch(e.target.value)}
               />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.3-4.3" />
+              </svg>
             </div>
           </div>
 
-          <div className="topbar-actions">
-            {activeView === "products" ? (
-              <Button variant="primary" onClick={() => setModal({ mode: "create" })}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <div className="topbar-right">
+            {activeView === "products" && (
+              <Button variant="primary" small onClick={() => setModal({ mode: "create" })}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
                 Add Product
               </Button>
-            ) : (
-              <span className="status-pill" aria-label="Register online">
-                <span className="status-dot" aria-hidden="true" />
-                Register Live
-              </span>
             )}
+            <div className="topbar-profile">
+              <span className="avatar" aria-hidden="true">
+                LP
+              </span>
+              <div className="profile-meta">
+                <p className="profile-name">LoxiPOS Kitchen</p>
+                <p className="profile-sub">Cashier #01</p>
+              </div>
+              <svg className="profile-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </div>
           </div>
         </header>
 
