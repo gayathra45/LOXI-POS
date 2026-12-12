@@ -481,7 +481,14 @@
   flex-direction: column;
   gap: 0.7rem;
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.order-panel::-webkit-scrollbar,
+.order-list::-webkit-scrollbar,
+.custom-select-menu::-webkit-scrollbar {
+  display: none;
 }
 
 .order-meta-bar {
@@ -622,7 +629,8 @@
   z-index: 30;
   max-height: 15.5rem;
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding: 6px;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
@@ -704,12 +712,13 @@
 .order-list {
   flex: 1 1 0;
   overflow-y: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   min-height: 5rem;
-  padding-right: 2px;
+  padding-right: 0;
 }
 
 .order-empty {

@@ -308,7 +308,12 @@ button {
     height: 100vh;
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .workspace-primary::-webkit-scrollbar {
+    display: none;
   }
 }
 
