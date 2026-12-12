@@ -278,6 +278,23 @@ button {
   transition: background-color 0.2s ease;
 }
 
+@media (min-width: 1025px) {
+  html,
+  body,
+  .app {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .workspace {
+    height: 100vh;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+  }
+}
+
 .topbar {
   position: sticky;
   top: 0;
