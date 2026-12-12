@@ -1,6 +1,6 @@
-# LoxiPOS – Mini POS Product Management
+# LoxiPOS – Restaurant POS & Product Management
 
-LoxiPOS is a minimalist product-management dashboard for a small point-of-sale system, built as an internship assignment for Loxi Technologies. It is frontend-only: a simulated async service layer stands in for a backend. The sidebar carries a custom SVG logo mark, an indigo tile with an "L" stroke and an emerald dot.
+LoxiPOS is a modern Restaurant Point-of-Sale and product-management web app built as an internship assignment for Loxi Technologies. It combines a visual **POS Food Ordering** interface (with live cart, order types, tax/discount calculation, receipt preview, and stock-deducting checkout) alongside a full **Menu & Products CRUD** dashboard, complete with **Dark & Light modes**. The sidebar carries a custom 4-dot warm-orange geometric SVG logo mark.
 
 ## Screenshots
 
@@ -12,6 +12,8 @@ LoxiPOS is a minimalist product-management dashboard for a small point-of-sale s
 
 ## Features
 
+- **Dark & Light Modes:** Obsidian dark theme with warm orange (`#F97316`) accents by default, plus a crisp light mode toggle persisted in `localStorage`.
+- **Restaurant POS Food Ordering:** Category pill bar (`All Menu`, `Pizza`, `Burgers`, `Hot Drinks`, `Cold Drinks`, `Desserts`, `Sides`), visual food cards with photography and LKR prices, sticky right-hand Order Panel (`Take away`, `Dine in` with table number, `Delivery`), `- / +` steppers, 0%/5%/10% discount toggles, 5% tax, printable Receipt modal, and `Proceed` checkout that deducts live stock.
 - **CRUD:** add, edit and delete products, with a confirmation dialog before deleting.
 - **Search:** matches name or SKU, case-insensitive, with a 300 ms debounce.
 - **Filters:** category and status filters that combine, plus a "Clear filters" button.
