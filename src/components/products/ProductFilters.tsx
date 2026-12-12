@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CATEGORIES, type ProductStatus } from "../../types/product";
 import type { ProductFilterState } from "../../utils/productUtils";
 import { Button } from "../ui/Button";
@@ -116,6 +116,7 @@ interface ProductFiltersProps {
   onCategoryChange: (value: string) => void;
   onStatusChange: (value: "" | ProductStatus) => void;
   onClear: () => void;
+  action?: ReactNode;
 }
 
 export function ProductFilters({
@@ -124,28 +125,32 @@ export function ProductFilters({
   onCategoryChange,
   onStatusChange,
   onClear,
+  action,
 }: ProductFiltersProps) {
   return (
     <div className="filters" role="search" aria-label="Filter products">
-      <FilterDropdown
-        id="product-category"
-        ariaLabel="Filter by category"
-        value={filters.category}
-        options={CATEGORY_OPTIONS}
-        onChange={onCategoryChange}
-      />
-      <FilterDropdown
-        id="product-status"
-        ariaLabel="Filter by status"
-        value={filters.status}
-        options={STATUS_OPTIONS}
-        onChange={(v) => onStatusChange(v as "" | ProductStatus)}
-      />
-      {active && (
-        <Button variant="ghost" onClick={onClear}>
-          Clear filters
-        </Button>
-      )}
+      <div className="filters-left">
+        <FilterDropdown
+          id="product-category"
+          ariaLabel="Filter by category"
+          value={filters.category}
+          options={CATEGORY_OPTIONS}
+          onChange={onCategoryChange}
+        />
+        <FilterDropdown
+          id="product-status"
+          ariaLabel="Filter by status"
+          value={filters.status}
+          options={STATUS_OPTIONS}
+          onChange={(v) => onStatusChange(v as "" | ProductStatus)}
+        />
+        {active && (
+          <Button variant="ghost" onClick={onClear}>
+            Clear filters
+          </Button>
+        )}
+      </div>
+      {action && <div className="filters-action">{action}</div>}
     </div>
   );
 }

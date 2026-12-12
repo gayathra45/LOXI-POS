@@ -1165,6 +1165,16 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
+  justify-content: space-between;
+}
+.filters-left {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.filters-action {
+  margin-left: auto;
 }
 .filters .select {
   width: auto;

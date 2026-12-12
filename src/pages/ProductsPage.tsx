@@ -123,14 +123,6 @@ export function ProductsPage({
           </div>
 
           <div className="topbar-right">
-            {activeView === "products" && (
-              <Button variant="primary" small onClick={() => setModal({ mode: "create" })}>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-                Add Product
-              </Button>
-            )}
             <div className="topbar-profile">
               <span className="avatar" aria-hidden="true">
                 LP
@@ -184,6 +176,14 @@ export function ProductsPage({
                 onCategoryChange={products.setCategory}
                 onStatusChange={products.setStatus}
                 onClear={products.clearFilters}
+                action={
+                  <Button variant="primary" onClick={() => setModal({ mode: "create" })}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                    Add Product
+                  </Button>
+                }
               />
 
               {!error && (
