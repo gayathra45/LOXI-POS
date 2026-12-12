@@ -214,27 +214,7 @@ function ThermalBill({
 
       <div className="thermal-footer">
         <p>Thank you for dining with LoxiPOS!</p>
-        <div className="thermal-barcode" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-        </div>
-        <p className="thermal-code">{orderId.replace("#", "")}</p>
+        <p className="thermal-code">Please come again</p>
       </div>
     </div>
   );
