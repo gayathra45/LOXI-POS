@@ -5,7 +5,7 @@ import { useTheme } from "./hooks/useTheme";
 import { ProductsPage } from "./pages/ProductsPage";
 
 export default function App() {
-  const [activeView, setActiveView] = useState<ActiveView>("pos");
+  const [activeView, setActiveView] = useState<ActiveView>("products");
   const { theme, toggleTheme } = useTheme();
   const cart = useCart();
 
