@@ -4,11 +4,6 @@
   box-sizing: border-box;
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
 html,
 body {
   max-width: 100%;
@@ -309,7 +304,6 @@ button {
     height: 100vh;
     overflow-y: auto;
     overflow-x: hidden;
-    scrollbar-width: none;
   }
 
   .workspace-primary::-webkit-scrollbar {
@@ -387,26 +381,6 @@ button {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-}
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.page-header h1 {
-  font-size: var(--text-xl);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.page-header p {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  margin-top: var(--space-1);
 }
 
 /* ---------- Responsive Shell ---------- */

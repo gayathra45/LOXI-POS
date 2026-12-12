@@ -284,7 +284,6 @@
   .category-strip {
     display: flex;
     overflow-x: auto;
-    scrollbar-width: none;
     padding-bottom: 2px;
   }
 
@@ -525,7 +524,6 @@
   flex-direction: column;
   gap: 0.7rem;
   overflow-y: auto;
-  scrollbar-width: none;
 }
 
 .order-panel::-webkit-scrollbar,
@@ -681,7 +679,6 @@
   z-index: 30;
   max-height: 15.5rem;
   overflow-y: auto;
-  scrollbar-width: none;
   padding: 6px;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
@@ -763,7 +760,6 @@
 .order-list {
   flex: 1 1 0;
   overflow-y: auto;
-  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -2109,6 +2105,7 @@
   align-items: center;
   gap: 0.55rem;
   cursor: pointer;
+  -webkit-user-select: none;
   user-select: none;
 }
 
