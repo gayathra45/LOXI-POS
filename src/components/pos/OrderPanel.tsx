@@ -1,10 +1,25 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CartItem, OrderType, Product } from "../../types/product";
 import { formatLKR } from "../../utils/format";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 
 const ORDER_TYPES: readonly OrderType[] = ["Take away", "Dine in", "Delivery"];
+const PRESET_TABLES = [
+  "Table 01",
+  "Table 02",
+  "Table 03",
+  "Table 04",
+  "Table 05",
+  "Table 06",
+  "Table 07",
+  "Table 08",
+  "VIP Lounge 1",
+  "VIP Lounge 2",
+  "Patio 01",
+  "Patio 02",
+] as const;
+const CUSTOM_TABLE_OPTION = "__custom__";
 const DISCOUNTS = [
   { label: "0%", rate: 0 },
   { label: "5%", rate: 0.05 },
@@ -53,6 +68,28 @@ export function OrderPanel({
   onProceed,
 }: OrderPanelProps) {
   const [receiptOpen, setReceiptOpen] = useState(false);
+  const [isCustomTable, setIsCustomTable] = useState(
+    () => !(PRESET_TABLES as readonly string[]).includes(tableNo),
+  );
+  const customInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isCustomTable) {
+      customInputRef.current?.focus();
+    }
+  }, [isCustomTable]);
+
+  const handleTableSelect = (value: string) => {
+    if (value === CUSTOM_TABLE_OPTION) {
+      setIsCustomTable(true);
+      if ((PRESET_TABLES as readonly string[]).includes(tableNo)) {
+        onTableNoChange("");
+      }
+    } else {
+      setIsCustomTable(false);
+      onTableNoChange(value);
+    }
+  };
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -93,16 +130,36 @@ export function OrderPanel({
         </div>
 
         {orderType === "Dine in" && (
-          <input
-            id="order-table"
-            name="tableNo"
-            className="input"
-            type="text"
-            aria-label="Table number"
-            placeholder="Table number (e.g. Table 04)"
-            value={tableNo}
-            onChange={(e) => onTableNoChange(e.target.value)}
-          />
+          <div className="table-picker">
+            <select
+              id="order-table-select"
+              name="tableSelect"
+              className="select"
+              aria-label="Select table"
+              value={isCustomTable ? CUSTOM_TABLE_OPTION : tableNo}
+              onChange={(e) => handleTableSelect(e.target.value)}
+            >
+              {PRESET_TABLES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+              <option value={CUSTOM_TABLE_OPTION}>Custom...</option>
+            </select>
+            {isCustomTable && (
+              <input
+                ref={customInputRef}
+                id="order-table-custom"
+                name="tableCustom"
+                className="input"
+                type="text"
+                aria-label="Custom table name or number"
+                placeholder="Enter custom table (e.g. Rooftop B2)"
+                value={tableNo}
+                onChange={(e) => onTableNoChange(e.target.value)}
+              />
+            )}
+          </div>
         )}
 
         <div className="order-header">
