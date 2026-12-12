@@ -64,23 +64,34 @@ button {
   border: 0;
 }
 
-/* ---------- App shell (Slim Icon Rail + Main Workspace) ---------- */
+/* ---------- App shell (Stacked Icon+Label Rail + Main Workspace) ---------- */
 .app {
   min-height: 100vh;
 }
 
 .sidebar {
   position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--rail-width);
+  top: 0.65rem;
+  bottom: 0.65rem;
+  left: 0.65rem;
+  width: calc(var(--rail-width) - 0.65rem);
   background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: var(--space-4) var(--space-2);
-  gap: var(--space-5);
+  gap: var(--space-4);
+  box-shadow: var(--shadow-md);
   z-index: 40;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="light"] .sidebar {
+  background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
+  border-color: rgba(234, 88, 12, 0.35);
+  box-shadow: 0 12px 30px rgba(234, 88, 12, 0.22);
 }
 
 .brand {
@@ -91,6 +102,7 @@ button {
   font-size: var(--text-lg);
   font-weight: 700;
   letter-spacing: -0.02em;
+  padding-bottom: var(--space-2);
 }
 
 .brand-wordmark {
@@ -113,19 +125,22 @@ button {
 .nav-item {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3);
-  width: 2.85rem;
-  height: 2.85rem;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.62rem 0.25rem;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: 14px;
   background: transparent;
   color: var(--color-text-muted);
   font-weight: 600;
-  font-size: var(--text-sm);
+  font-size: 0.7rem;
+  line-height: 1.15;
+  text-align: center;
   text-decoration: none;
-  transition: background 0.16s, color 0.16s, transform 0.15s, box-shadow 0.16s;
+  transition: background 0.16s, color 0.16s, transform 0.14s, box-shadow 0.16s;
 }
 
 .nav-item:hover:not(.is-disabled):not([aria-current="page"]) {
@@ -140,18 +155,40 @@ button {
 }
 
 .nav-item.is-disabled {
-  opacity: 0.4;
+  opacity: 0.42;
   cursor: default;
 }
 
+/* Light-mode warm ember rail states */
+[data-theme="light"] .sidebar .nav-item {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+[data-theme="light"] .sidebar .nav-item:hover:not(.is-disabled):not([aria-current="page"]) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+[data-theme="light"] .sidebar .nav-item[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="light"] .sidebar .brand-wordmark,
+[data-theme="light"] .sidebar .brand-wordmark em,
+[data-theme="light"] .sidebar .sidebar-close {
+  color: #ffffff;
+}
+
 .nav-label {
-  display: none;
+  display: block;
 }
 
 .nav-badge {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 4px;
+  right: 8px;
   min-width: 1.15rem;
   height: 1.15rem;
   padding: 0 0.25rem;
@@ -165,6 +202,11 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+[data-theme="light"] .sidebar .nav-badge {
+  background: #ffffff;
+  color: #c2410c;
+}
+
 .sidebar-bottom {
   margin-top: auto;
   display: flex;
@@ -172,6 +214,12 @@ button {
   align-items: center;
   gap: var(--space-2);
   width: 100%;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+[data-theme="light"] .sidebar .sidebar-bottom {
+  border-top-color: rgba(255, 255, 255, 0.2);
 }
 
 .mobile-bar {
@@ -343,7 +391,11 @@ button {
   }
 
   .sidebar {
+    top: 0;
+    bottom: 0;
+    left: 0;
     width: 16rem;
+    border-radius: 0 22px 22px 0;
     align-items: stretch;
     padding: var(--space-4);
     transform: translateX(-100%);
@@ -360,6 +412,7 @@ button {
   .sidebar .brand {
     justify-content: flex-start;
     width: 100%;
+    padding-bottom: 0;
   }
 
   .sidebar .brand-wordmark {
@@ -376,11 +429,20 @@ button {
   }
 
   .nav-item {
+    flex-direction: row;
     width: 100%;
     height: auto;
     justify-content: flex-start;
-    padding: 0.7rem 0.9rem;
+    gap: var(--space-3);
+    padding: 0.72rem 0.9rem;
     border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    text-align: left;
+  }
+
+  .nav-badge {
+    position: static;
+    margin-left: auto;
   }
 
   .nav-label {

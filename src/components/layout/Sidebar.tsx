@@ -1,16 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Theme } from "../../hooks/useTheme";
 
 export type ActiveView = "pos" | "products";
 
 function LogoMark() {
+  const gradId = useId();
   return (
-    <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="8.5" r="3" fill="#F97316" />
-      <circle cx="16" cy="23.5" r="3" fill="#F97316" />
-      <circle cx="8.5" cy="16" r="3" fill="#F97316" />
-      <circle cx="23.5" cy="16" r="3" fill="#F97316" />
-      <circle cx="16" cy="16" r="2.2" fill="#FDBA74" />
+    <svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FB923C" />
+          <stop offset="100%" stopColor="#EA580C" />
+        </linearGradient>
+      </defs>
+      <rect width="40" height="40" rx="12" fill={`url(#${gradId})`} />
+      <path
+        d="M13 10.5v15a3.5 3.5 0 0 0 3.5 3.5H27"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="3.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M24.5 11.5l1.6 3.1 3.1 1.6-3.1 1.6-1.6 3.1-1.6-3.1-3.1-1.6 3.1-1.6z"
+        fill="#FFF7ED"
+      />
     </svg>
   );
 }
@@ -115,59 +130,67 @@ export function Sidebar({
           <button
             type="button"
             className="nav-item"
-            title="POS Order"
-            aria-label="POS Order"
+            aria-label="Menu"
             aria-current={activeView === "pos" ? "page" : undefined}
             onClick={() => select("pos")}
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5M9 5h6" />
             </svg>
-            <span className="nav-label">POS Order</span>
+            <span className="nav-label">Menu</span>
             {cartCount > 0 && <span className="nav-badge">{cartCount}</span>}
           </button>
 
           <button
             type="button"
             className="nav-item"
-            title="Menu & Products"
-            aria-label="Menu & Products"
+            aria-label="Products"
             aria-current={activeView === "products" ? "page" : undefined}
             onClick={() => select("products")}
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 8l-9-5-9 5 9 5 9-5z" />
               <path d="M3 8v8l9 5 9-5V8" />
               <path d="M12 13v8" />
             </svg>
-            <span className="nav-label">Menu & Products</span>
+            <span className="nav-label">Products</span>
           </button>
 
           <button
             type="button"
             className="nav-item is-disabled"
-            title="Kitchen Display (Soon)"
-            aria-label="Kitchen Display"
+            aria-label="Orders"
             disabled
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M6 2h12l2 5H4l2-5zM4 7v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7M9 12h6" />
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="5" y="3" width="14" height="18" rx="2" />
+              <path d="M9 8h6M9 12h6M9 16h4" />
             </svg>
-            <span className="nav-label">Kitchen</span>
+            <span className="nav-label">Orders</span>
           </button>
 
           <button
             type="button"
             className="nav-item is-disabled"
-            title="Sales Reports (Soon)"
-            aria-label="Sales Reports"
+            aria-label="History"
             disabled
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7.5v4.8l3.2 1.8" />
+            </svg>
+            <span className="nav-label">History</span>
+          </button>
+
+          <button
+            type="button"
+            className="nav-item is-disabled"
+            aria-label="Reports"
+            disabled
+          >
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21.2 15.9A9 9 0 1 1 11 3v9h10.2z" />
+              <path d="M14 3.4A9 9 0 0 1 20.6 10H14V3.4z" />
             </svg>
             <span className="nav-label">Reports</span>
           </button>
@@ -177,21 +200,20 @@ export function Sidebar({
           <button
             type="button"
             className="nav-item"
-            title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             onClick={onToggleTheme}
           >
             {theme === "dark" ? (
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
               </svg>
             ) : (
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
                 <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               </svg>
             )}
-            <span className="nav-label">{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+            <span className="nav-label">{theme === "dark" ? "Light" : "Dark"}</span>
           </button>
         </div>
       </aside>
