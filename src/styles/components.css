@@ -1142,6 +1142,9 @@
   width: auto;
   min-width: 10.5rem;
 }
+.filter-select {
+  min-width: 11.5rem;
+}
 
 /* ---------- Table ---------- */
 .table-card {
