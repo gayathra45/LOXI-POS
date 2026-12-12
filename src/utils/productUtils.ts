@@ -10,9 +10,15 @@ export interface ProductFilterState {
   search: string;
   category: string; // "" = all categories
   status: "" | ProductStatus; // "" = all statuses
+  lowStockOnly?: boolean;
 }
 
-export const EMPTY_FILTERS: ProductFilterState = { search: "", category: "", status: "" };
+export const EMPTY_FILTERS: ProductFilterState = {
+  search: "",
+  category: "",
+  status: "",
+  lowStockOnly: false,
+};
 
 export type StockLevel = "ok" | "low" | "out";
 
@@ -49,12 +55,18 @@ export function filterProducts(
     (p) =>
       matchesSearch(p, filters.search) &&
       (filters.category === "" || p.category === filters.category) &&
-      (filters.status === "" || p.status === filters.status),
+      (filters.status === "" || p.status === filters.status) &&
+      (!filters.lowStockOnly || p.stock <= LOW_STOCK_THRESHOLD),
   );
 }
 
 export function hasActiveFilters(filters: ProductFilterState): boolean {
-  return filters.search.trim() !== "" || filters.category !== "" || filters.status !== "";
+  return (
+    filters.search.trim() !== "" ||
+    filters.category !== "" ||
+    filters.status !== "" ||
+    Boolean(filters.lowStockOnly)
+  );
 }
 
 export function getStockLevel(stock: number): StockLevel {

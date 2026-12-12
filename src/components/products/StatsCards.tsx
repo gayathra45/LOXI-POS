@@ -1,11 +1,15 @@
 import type { ProductStats } from "../../utils/productUtils";
 
+export type StatFilterKey = keyof ProductStats;
+
 interface StatsCardsProps {
   stats: ProductStats;
+  activeKey: StatFilterKey | null;
+  onSelect: (key: StatFilterKey) => void;
 }
 
 interface StatConfig {
-  key: keyof ProductStats;
+  key: StatFilterKey;
   label: string;
   tone: "primary" | "success" | "warning";
   icon: string;
@@ -17,23 +21,31 @@ const STAT_CARDS: StatConfig[] = [
   { key: "lowStock", label: "Low Stock", tone: "warning", icon: "M12 3l10 18H2L12 3zM12 10v4M12 17.5v.01" },
 ];
 
-export function StatsCards({ stats }: StatsCardsProps) {
+export function StatsCards({ stats, activeKey, onSelect }: StatsCardsProps) {
   return (
     <section className="stats" aria-label="Product statistics">
-      {STAT_CARDS.map((card) => (
-        <div className="stat-card" key={card.key}>
-          <span className={`stat-icon stat-icon--${card.tone}`} aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d={card.icon} />
-            </svg>
-          </span>
-          <div>
-            <p className="stat-label">{card.label}</p>
-            <p className="stat-value">{stats[card.key]}</p>
-          </div>
-        </div>
-      ))}
+      {STAT_CARDS.map((card) => {
+        const isSelected = activeKey === card.key;
+        return (
+          <button
+            type="button"
+            className={`stat-card stat-card--interactive${isSelected ? ` is-active is-active--${card.tone}` : ""}`}
+            key={card.key}
+            aria-pressed={isSelected}
+            onClick={() => onSelect(card.key)}
+          >
+            <span className={`stat-icon stat-icon--${card.tone}`} aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={card.icon} />
+              </svg>
+            </span>
+            <div className="stat-meta">
+              <p className="stat-label">{card.label}</p>
+              <p className="stat-value">{stats[card.key]}</p>
+            </div>
+          </button>
+        );
+      })}
     </section>
   );
 }
-

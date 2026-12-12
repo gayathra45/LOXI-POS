@@ -81,7 +81,17 @@ export function useProducts() {
     setPage(1);
   }, []);
   const setStatus = useCallback((status: "" | ProductStatus) => {
-    setFilters((f) => ({ ...f, status }));
+    setFilters((f) => ({ ...f, status, lowStockOnly: false }));
+    setPage(1);
+  }, []);
+  const selectStatFilter = useCallback((key: "total" | "active" | "lowStock") => {
+    if (key === "total") {
+      setFilters((f) => ({ ...f, status: "", lowStockOnly: false }));
+    } else if (key === "active") {
+      setFilters((f) => ({ ...f, status: "Active", lowStockOnly: false }));
+    } else {
+      setFilters((f) => ({ ...f, status: "", lowStockOnly: true }));
+    }
     setPage(1);
   }, []);
   const clearFilters = useCallback(() => {
@@ -131,6 +141,7 @@ export function useProducts() {
     setSearch,
     setCategory,
     setStatus,
+    selectStatFilter,
     clearFilters,
     loading,
     error,

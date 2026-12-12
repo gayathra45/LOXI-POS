@@ -164,7 +164,19 @@ export function ProductsPage({
             )
           ) : (
             <>
-              <StatsCards stats={products.stats} />
+              <StatsCards
+                stats={products.stats}
+                activeKey={
+                  filters.lowStockOnly
+                    ? "lowStock"
+                    : filters.status === "Active"
+                      ? "active"
+                      : filters.status === ""
+                        ? "total"
+                        : null
+                }
+                onSelect={products.selectStatFilter}
+              />
 
               <ProductFilters
                 filters={filters}
