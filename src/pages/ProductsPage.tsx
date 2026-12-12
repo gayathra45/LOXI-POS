@@ -205,6 +205,7 @@ export function ProductsPage({
                   items={cart.items}
                   orderType={cart.orderType}
                   tableNo={cart.tableNo}
+                  deliveryInfo={cart.deliveryInfo}
                   discountRate={cart.discountRate}
                   appliedVoucher={cart.appliedVoucher}
                   summary={cart.summary}
@@ -213,6 +214,7 @@ export function ProductsPage({
                   onCloseMobile={() => setMobileCartOpen(false)}
                   onOrderTypeChange={cart.setOrderType}
                   onTableNoChange={cart.setTableNo}
+                  onDeliveryChange={cart.updateDeliveryField}
                   onDiscountChange={cart.setDiscountRate}
                   onApplyVoucher={cart.applyVoucher}
                   onRemoveVoucher={cart.removeVoucher}

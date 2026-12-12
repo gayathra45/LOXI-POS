@@ -540,6 +540,25 @@
   gap: var(--space-2);
 }
 
+.delivery-fields {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.delivery-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.delivery-input {
+  height: 2.2rem;
+  font-size: var(--text-xs);
+  padding: 0 0.65rem;
+}
+
 .custom-select {
   position: relative;
 }
@@ -1289,6 +1308,11 @@
 .receipt-head p {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+}
+.receipt-delivery {
+  margin-top: 0.25rem;
+  color: var(--color-text);
+  font-weight: 500;
 }
 .receipt-items {
   display: flex;

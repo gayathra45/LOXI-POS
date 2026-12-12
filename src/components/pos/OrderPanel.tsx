@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Voucher } from "../../hooks/useCart";
-import type { CartItem, OrderType, Product, ProductSize } from "../../types/product";
+import type { CartItem, DeliveryInfo, OrderType, Product, ProductSize } from "../../types/product";
 import { formatLKR } from "../../utils/format";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
@@ -35,6 +35,7 @@ interface OrderPanelProps {
   items: readonly CartItem[];
   orderType: OrderType;
   tableNo: string;
+  deliveryInfo: DeliveryInfo;
   discountRate: number;
   appliedVoucher: Voucher | null;
   summary: {
@@ -51,6 +52,7 @@ interface OrderPanelProps {
   onCloseMobile: () => void;
   onOrderTypeChange: (type: OrderType) => void;
   onTableNoChange: (value: string) => void;
+  onDeliveryChange: (field: keyof DeliveryInfo, value: string) => void;
   onDiscountChange: (rate: number) => void;
   onApplyVoucher: (code: string) => { ok: true; voucher: Voucher } | { ok: false; error: string };
   onRemoveVoucher: () => void;
@@ -66,6 +68,7 @@ export function OrderPanel({
   items,
   orderType,
   tableNo,
+  deliveryInfo,
   discountRate,
   appliedVoucher,
   summary,
@@ -74,6 +77,7 @@ export function OrderPanel({
   onCloseMobile,
   onOrderTypeChange,
   onTableNoChange,
+  onDeliveryChange,
   onDiscountChange,
   onApplyVoucher,
   onRemoveVoucher,
@@ -90,11 +94,15 @@ export function OrderPanel({
   const [customDiscountText, setCustomDiscountText] = useState("");
   const [voucherInput, setVoucherInput] = useState("");
   const [voucherError, setVoucherError] = useState<string | null>(null);
+  const [deliveryError, setDeliveryError] = useState<string | null>(null);
   const [isCustomTable, setIsCustomTable] = useState(
     () => !(PRESET_TABLES as readonly string[]).includes(tableNo),
   );
   const customInputRef = useRef<HTMLInputElement>(null);
   const customDiscountRef = useRef<HTMLInputElement>(null);
+  const deliveryNameRef = useRef<HTMLInputElement>(null);
+  const deliveryPhoneRef = useRef<HTMLInputElement>(null);
+  const deliveryAddressRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const discountRef = useRef<HTMLDivElement>(null);
 
@@ -117,6 +125,7 @@ export function OrderPanel({
       setDiscountOpen(false);
       setVoucherInput("");
       setVoucherError(null);
+      setDeliveryError(null);
     }
   }, [items.length]);
 
@@ -205,6 +214,28 @@ export function OrderPanel({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [mobileOpen, onCloseMobile]);
+
+  const handleProceedClick = () => {
+    if (orderType === "Delivery") {
+      if (!deliveryInfo.name.trim()) {
+        setDeliveryError("Enter customer name, phone, and address for delivery");
+        deliveryNameRef.current?.focus();
+        return;
+      }
+      if (!deliveryInfo.phone.trim()) {
+        setDeliveryError("Enter customer name, phone, and address for delivery");
+        deliveryPhoneRef.current?.focus();
+        return;
+      }
+      if (!deliveryInfo.address.trim()) {
+        setDeliveryError("Enter customer name, phone, and address for delivery");
+        deliveryAddressRef.current?.focus();
+        return;
+      }
+    }
+    setDeliveryError(null);
+    void onProceed();
+  };
 
   const empty = items.length === 0;
 
@@ -333,6 +364,62 @@ export function OrderPanel({
                 onChange={(e) => onTableNoChange(e.target.value)}
               />
             )}
+          </div>
+        )}
+
+        {orderType === "Delivery" && (
+          <div className="delivery-fields">
+            <div className="delivery-row">
+              <input
+                ref={deliveryNameRef}
+                id="delivery-name"
+                name="deliveryName"
+                className="input delivery-input"
+                type="text"
+                aria-label="Customer name"
+                aria-invalid={deliveryError && !deliveryInfo.name.trim() ? true : undefined}
+                placeholder="Customer name"
+                value={deliveryInfo.name}
+                disabled={placing}
+                onChange={(e) => {
+                  onDeliveryChange("name", e.target.value);
+                  if (deliveryError) setDeliveryError(null);
+                }}
+              />
+              <input
+                ref={deliveryPhoneRef}
+                id="delivery-phone"
+                name="deliveryPhone"
+                className="input delivery-input num"
+                type="tel"
+                aria-label="Phone number"
+                aria-invalid={deliveryError && !deliveryInfo.phone.trim() ? true : undefined}
+                placeholder="Phone (e.g. 077 123 4567)"
+                value={deliveryInfo.phone}
+                disabled={placing}
+                onChange={(e) => {
+                  onDeliveryChange("phone", e.target.value);
+                  if (deliveryError) setDeliveryError(null);
+                }}
+              />
+            </div>
+            <input
+              ref={deliveryAddressRef}
+              id="delivery-address"
+              name="deliveryAddress"
+              className="input delivery-input"
+              type="text"
+              aria-label="Delivery address"
+              aria-invalid={deliveryError && !deliveryInfo.address.trim() ? true : undefined}
+              placeholder="Delivery address"
+              value={deliveryInfo.address}
+              disabled={placing}
+              onChange={(e) => {
+                onDeliveryChange("address", e.target.value);
+                if (deliveryError) setDeliveryError(null);
+              }}
+            />
+            {deliveryError && <p className="field-error">{deliveryError}</p>}
           </div>
         )}
 
@@ -630,7 +717,7 @@ export function OrderPanel({
             variant="primary"
             disabled={empty}
             loading={placing}
-            onClick={onProceed}
+            onClick={handleProceedClick}
           >
             Proceed
           </Button>
@@ -666,6 +753,13 @@ export function OrderPanel({
                 {orderId} · {orderType}
                 {orderType === "Dine in" && tableNo ? ` · ${tableNo}` : ""}
               </p>
+              {orderType === "Delivery" &&
+                (deliveryInfo.name || deliveryInfo.phone || deliveryInfo.address) && (
+                  <p className="receipt-delivery">
+                    {[deliveryInfo.name, deliveryInfo.phone].filter(Boolean).join(" · ")}
+                    {deliveryInfo.address ? ` — ${deliveryInfo.address}` : ""}
+                  </p>
+                )}
             </div>
             <div className="receipt-items">
               {items.map(({ key, product, size, unitPrice, quantity }) => (

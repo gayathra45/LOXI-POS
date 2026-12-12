@@ -35,6 +35,12 @@ export const LOW_STOCK_THRESHOLD = 5;
 
 export type OrderType = "Take away" | "Dine in" | "Delivery";
 
+export interface DeliveryInfo {
+  name: string;
+  phone: string;
+  address: string;
+}
+
 export interface CartItem {
   key: string;
   product: Product;

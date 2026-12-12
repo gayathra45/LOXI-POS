@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
-import type { CartItem, OrderType, Product, ProductSize } from "../types/product";
+import type { CartItem, DeliveryInfo, OrderType, Product, ProductSize } from "../types/product";
+
+const EMPTY_DELIVERY: DeliveryInfo = { name: "", phone: "", address: "" };
 
 const TAX_RATE = 0.05;
 
@@ -34,6 +36,7 @@ export function useCart() {
   const [items, setItems] = useState<CartItem[]>([]);
   const [orderType, setOrderType] = useState<OrderType>("Take away");
   const [tableNo, setTableNo] = useState("Table 04");
+  const [deliveryInfo, setDeliveryInfo] = useState<DeliveryInfo>(EMPTY_DELIVERY);
   const [discountRate, setDiscountRate] = useState(0);
   const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
   const [orderSeq, setOrderSeq] = useState(1001);
@@ -89,16 +92,22 @@ export function useCart() {
     setAppliedVoucher(null);
   }, []);
 
+  const updateDeliveryField = useCallback((field: keyof DeliveryInfo, value: string) => {
+    setDeliveryInfo((prev) => ({ ...prev, [field]: value }));
+  }, []);
+
   const clearCart = useCallback(() => {
     setItems([]);
     setDiscountRate(0);
     setAppliedVoucher(null);
+    setDeliveryInfo(EMPTY_DELIVERY);
   }, []);
 
   const completeOrder = useCallback(() => {
     setItems([]);
     setDiscountRate(0);
     setAppliedVoucher(null);
+    setDeliveryInfo(EMPTY_DELIVERY);
     setOrderSeq((n) => n + 1);
   }, []);
 
@@ -164,6 +173,8 @@ export function useCart() {
     setOrderType,
     tableNo,
     setTableNo,
+    deliveryInfo,
+    updateDeliveryField,
     discountRate,
     setDiscountRate,
     appliedVoucher,
