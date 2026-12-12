@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CATEGORIES, type Product } from "../../types/product";
+import { makeCartKey } from "../../hooks/useCart";
+import { CATEGORIES, type Product, type ProductSize } from "../../types/product";
 import { formatLKR } from "../../utils/format";
 import { getStockLevel } from "../../utils/productUtils";
 import { Badge } from "../ui/Badge";
@@ -18,15 +19,32 @@ const CATEGORY_EMOJI: Record<string, string> = {
 
 interface FoodCardProps {
   product: Product;
-  quantity: number;
-  onAdd: (product: Product) => void;
-  onDecrement: (productId: number) => void;
+  getQuantity: (productId: number, size?: ProductSize) => number;
+  getTotalForProduct: (productId: number) => number;
+  onAdd: (product: Product, size?: ProductSize) => void;
+  onDecrement: (key: string) => void;
 }
 
-function FoodCard({ product, quantity, onAdd, onDecrement }: FoodCardProps) {
+function FoodCard({
+  product,
+  getQuantity,
+  getTotalForProduct,
+  onAdd,
+  onDecrement,
+}: FoodCardProps) {
   const [imgFailed, setImgFailed] = useState(false);
+  const defaultSize =
+    product.sizes?.find((s) => s.size === "Medium")?.size ?? product.sizes?.[0]?.size;
+  const [selectedSize, setSelectedSize] = useState<ProductSize | undefined>(defaultSize);
+
+  const activeSizeOption = product.sizes?.find((s) => s.size === selectedSize);
+  const displayPrice = activeSizeOption ? activeSizeOption.price : product.price;
+
+  const quantity = getQuantity(product.id, selectedSize);
+  const totalInCart = getTotalForProduct(product.id);
   const stockLevel = getStockLevel(product.stock);
   const unavailable = product.stock === 0 || product.status !== "Active";
+  const atStockLimit = totalInCart >= product.stock;
 
   return (
     <article className={`food-card${unavailable ? " is-unavailable" : ""}`}>
@@ -62,15 +80,32 @@ function FoodCard({ product, quantity, onAdd, onDecrement }: FoodCardProps) {
         <p className="food-desc">
           {product.description ?? `${product.category} item · Ready to serve fresh from LoxiPOS Kitchen.`}
         </p>
+
+        {product.sizes && product.sizes.length > 0 && (
+          <div className="size-pills" role="group" aria-label={`Size for ${product.name}`}>
+            {product.sizes.map((opt) => (
+              <button
+                key={opt.size}
+                type="button"
+                aria-pressed={selectedSize === opt.size}
+                className={`size-pill${selectedSize === opt.size ? " is-active" : ""}`}
+                onClick={() => setSelectedSize(opt.size)}
+              >
+                {opt.size}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="food-footer">
-          <span className="food-price">{formatLKR(product.price)}</span>
+          <span className="food-price">{formatLKR(displayPrice)}</span>
           {quantity > 0 ? (
             <div className="qty-stepper">
               <button
                 type="button"
                 className="qty-btn"
-                aria-label={`Remove one ${product.name}`}
-                onClick={() => onDecrement(product.id)}
+                aria-label={`Remove one ${product.name}${selectedSize ? ` (${selectedSize})` : ""}`}
+                onClick={() => onDecrement(makeCartKey(product.id, selectedSize))}
               >
                 −
               </button>
@@ -78,9 +113,9 @@ function FoodCard({ product, quantity, onAdd, onDecrement }: FoodCardProps) {
               <button
                 type="button"
                 className="qty-btn qty-btn--plus"
-                aria-label={`Add one more ${product.name}`}
-                disabled={quantity >= product.stock}
-                onClick={() => onAdd(product)}
+                aria-label={`Add one more ${product.name}${selectedSize ? ` (${selectedSize})` : ""}`}
+                disabled={atStockLimit}
+                onClick={() => onAdd(product, selectedSize)}
               >
                 +
               </button>
@@ -89,9 +124,9 @@ function FoodCard({ product, quantity, onAdd, onDecrement }: FoodCardProps) {
             <button
               type="button"
               className="cart-add-btn"
-              aria-label={`Add ${product.name} to order`}
-              disabled={unavailable}
-              onClick={() => onAdd(product)}
+              aria-label={`Add ${product.name}${selectedSize ? ` (${selectedSize})` : ""} to order`}
+              disabled={unavailable || atStockLimit}
+              onClick={() => onAdd(product, selectedSize)}
             >
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="9" cy="20" r="1.5" />
@@ -111,11 +146,12 @@ interface PosMenuProps {
   selectedCategory: string;
   loading: boolean;
   filtersActive: boolean;
-  getQuantity: (productId: number) => number;
+  getQuantity: (productId: number, size?: ProductSize) => number;
+  getTotalForProduct: (productId: number) => number;
   onSelectCategory: (category: string) => void;
   onClearFilters: () => void;
-  onAdd: (product: Product) => void;
-  onDecrement: (productId: number) => void;
+  onAdd: (product: Product, size?: ProductSize) => void;
+  onDecrement: (key: string) => void;
 }
 
 export function PosOrderView({
@@ -124,6 +160,7 @@ export function PosOrderView({
   loading,
   filtersActive,
   getQuantity,
+  getTotalForProduct,
   onSelectCategory,
   onClearFilters,
   onAdd,
@@ -181,7 +218,8 @@ export function PosOrderView({
             <FoodCard
               key={product.id}
               product={product}
-              quantity={getQuantity(product.id)}
+              getQuantity={getQuantity}
+              getTotalForProduct={getTotalForProduct}
               onAdd={onAdd}
               onDecrement={onDecrement}
             />

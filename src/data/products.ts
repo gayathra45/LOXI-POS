@@ -11,6 +11,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Fresh buffalo mozzarella, ripe San Marzano tomatoes, and sweet basil on wood-fired dough.",
     image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 1950 },
+      { size: "Medium", price: 2450 },
+      { size: "Large", price: 3250 },
+    ],
   },
   {
     id: 2,
@@ -22,6 +27,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Loaded with crispy spiced pepperoni slices, rich marinara, and gooey stretched mozzarella.",
     image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 2350 },
+      { size: "Medium", price: 2950 },
+      { size: "Large", price: 3850 },
+    ],
   },
   {
     id: 3,
@@ -33,6 +43,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "A decadent blend of mozzarella, aged cheddar, parmesan, and smoked provolone.",
     image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 2550 },
+      { size: "Medium", price: 3150 },
+      { size: "Large", price: 4100 },
+    ],
   },
   {
     id: 4,
@@ -44,6 +59,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Zesty buffalo glazed chicken, charred jalapeños, red onions, and creamy ranch drizzle.",
     image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 2700 },
+      { size: "Medium", price: 3350 },
+      { size: "Large", price: 4300 },
+    ],
   },
   {
     id: 5,
@@ -99,6 +119,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Double ristretto shot of single-origin espresso folded into velvety micro-foamed milk.",
     image: "https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 690 },
+      { size: "Medium", price: 850 },
+      { size: "Large", price: 1050 },
+    ],
   },
   {
     id: 10,
@@ -110,6 +135,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Fragrant Ceylon black tea brewed with crushed cardamom, cinnamon bark, and warm milk.",
     image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 520 },
+      { size: "Medium", price: 650 },
+      { size: "Large", price: 820 },
+    ],
   },
   {
     id: 11,
@@ -121,6 +151,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Rich 70% dark Belgian chocolate melted into steamed milk with toasted marshmallow.",
     image: "https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 790 },
+      { size: "Medium", price: 980 },
+      { size: "Large", price: 1200 },
+    ],
   },
   {
     id: 12,
@@ -132,6 +167,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Inactive",
     description: "Steamed vanilla milk marked with espresso and finished with salted butter caramel.",
     image: "https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 780 },
+      { size: "Medium", price: 950 },
+      { size: "Large", price: 1150 },
+    ],
   },
   {
     id: 13,
@@ -143,6 +183,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Chilled double espresso layered over cold milk and lightly sweetened condensed milk.",
     image: "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 850 },
+      { size: "Medium", price: 1050 },
+      { size: "Large", price: 1290 },
+    ],
   },
   {
     id: 14,
@@ -154,6 +199,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Fresh Sri Lankan passion fruit muddled with garden mint, lime juice, and sparkling soda.",
     image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 720 },
+      { size: "Medium", price: 890 },
+      { size: "Large", price: 1100 },
+    ],
   },
   {
     id: 15,
@@ -165,6 +215,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Chilled thambili water infused with fresh lime zest and a hint of crushed ginger.",
     image: "https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 450 },
+      { size: "Medium", price: 550 },
+      { size: "Large", price: 720 },
+    ],
   },
   {
     id: 16,
@@ -176,6 +231,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Inactive",
     description: "Ripe Karthakolomban mangoes blended thick with Greek yogurt and fresh mint.",
     image: "https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 750 },
+      { size: "Medium", price: 920 },
+      { size: "Large", price: 1150 },
+    ],
   },
   {
     id: 17,
@@ -231,6 +291,11 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Hand-cut shoestring fries tossed in white truffle oil, aged parmesan, and parsley.",
     image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 890 },
+      { size: "Medium", price: 1150 },
+      { size: "Large", price: 1490 },
+    ],
   },
   {
     id: 22,
@@ -251,8 +316,13 @@ export const PRODUCTS: readonly Product[] = [
     price: 1650,
     stock: 19,
     status: "Active",
-    description: "Six twice-fried wings glazed in sticky honey-sriracha with toasted sesame seeds.",
+    description: "Twice-fried wings glazed in sticky honey-sriracha with toasted sesame seeds.",
     image: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 1250 },
+      { size: "Medium", price: 1650 },
+      { size: "Large", price: 2250 },
+    ],
   },
   {
     id: 24,
@@ -264,5 +334,10 @@ export const PRODUCTS: readonly Product[] = [
     status: "Active",
     description: "Crisp corn chips piled with melted cheese sauce, pico de gallo, jalapeños, and crema.",
     image: "https://images.unsplash.com/photo-1513456852971-30c0b8199d4d?auto=format&fit=crop&w=600&q=80",
+    sizes: [
+      { size: "Small", price: 1150 },
+      { size: "Medium", price: 1490 },
+      { size: "Large", price: 1950 },
+    ],
   },
 ];

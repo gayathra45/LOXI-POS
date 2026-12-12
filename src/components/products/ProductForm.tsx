@@ -43,9 +43,10 @@ function toProductInput(values: FormValues, existing: Product | null): ProductIn
       f.name,
       f.control === "number" ? Number(values[f.name]) : values[f.name].trim(),
     ]),
-  ) as ProductInput;
+  ) as unknown as ProductInput;
   if (existing?.description) base.description = existing.description;
   if (existing?.image) base.image = existing.image;
+  if (existing?.sizes) base.sizes = existing.sizes;
   return base;
 }
 

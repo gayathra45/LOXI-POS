@@ -82,8 +82,15 @@ export function ProductsPage({
     if (cart.items.length === 0) return;
     setPlacingOrder(true);
     try {
+      const totalsByProduct = new Map<number, number>();
+      for (const item of cart.items) {
+        totalsByProduct.set(
+          item.product.id,
+          (totalsByProduct.get(item.product.id) ?? 0) + item.quantity,
+        );
+      }
       await products.checkout(
-        cart.items.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+        Array.from(totalsByProduct, ([productId, quantity]) => ({ productId, quantity })),
       );
       cart.clearCart();
       setMobileCartOpen(false);
@@ -185,6 +192,7 @@ export function ProductsPage({
                   loading={loading}
                   filtersActive={filtersActive}
                   getQuantity={cart.getQuantity}
+                  getTotalForProduct={cart.getTotalForProduct}
                   onSelectCategory={products.setCategory}
                   onClearFilters={products.clearFilters}
                   onAdd={cart.addItem}
@@ -203,6 +211,7 @@ export function ProductsPage({
                   onOrderTypeChange={cart.setOrderType}
                   onTableNoChange={cart.setTableNo}
                   onDiscountChange={cart.setDiscountRate}
+                  getTotalForProduct={cart.getTotalForProduct}
                   onIncrement={cart.addItem}
                   onDecrement={cart.decrementItem}
                   onClear={cart.clearCart}

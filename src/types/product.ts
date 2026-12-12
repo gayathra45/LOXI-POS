@@ -1,5 +1,12 @@
 export type ProductStatus = "Active" | "Inactive";
 
+export type ProductSize = "Small" | "Medium" | "Large";
+
+export interface SizeOption {
+  size: ProductSize;
+  price: number;
+}
+
 export interface Product {
   id: number;
   name: string;
@@ -10,6 +17,7 @@ export interface Product {
   status: ProductStatus;
   description?: string;
   image?: string;
+  sizes?: readonly SizeOption[];
 }
 
 export type ProductInput = Omit<Product, "id">;
@@ -28,6 +36,9 @@ export const LOW_STOCK_THRESHOLD = 5;
 export type OrderType = "Take away" | "Dine in" | "Delivery";
 
 export interface CartItem {
+  key: string;
   product: Product;
+  size?: ProductSize;
+  unitPrice: number;
   quantity: number;
 }

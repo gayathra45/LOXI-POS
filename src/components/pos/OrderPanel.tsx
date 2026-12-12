@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { CartItem, OrderType, Product } from "../../types/product";
+import type { CartItem, OrderType, Product, ProductSize } from "../../types/product";
 import { formatLKR } from "../../utils/format";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
@@ -44,8 +44,9 @@ interface OrderPanelProps {
   onOrderTypeChange: (type: OrderType) => void;
   onTableNoChange: (value: string) => void;
   onDiscountChange: (rate: number) => void;
-  onIncrement: (product: Product) => void;
-  onDecrement: (productId: number) => void;
+  getTotalForProduct: (productId: number) => number;
+  onIncrement: (product: Product, size?: ProductSize) => void;
+  onDecrement: (key: string) => void;
   onClear: () => void;
   onProceed: () => Promise<void>;
 }
@@ -62,6 +63,7 @@ export function OrderPanel({
   onOrderTypeChange,
   onTableNoChange,
   onDiscountChange,
+  getTotalForProduct,
   onIncrement,
   onDecrement,
   onClear,
@@ -284,8 +286,8 @@ export function OrderPanel({
               <p>No items in order yet. Tap any dish to add it.</p>
             </div>
           ) : (
-            items.map(({ product, quantity }) => (
-              <div className="order-item" key={product.id}>
+            items.map(({ key, product, size, unitPrice, quantity }) => (
+              <div className="order-item" key={key}>
                 <div className="order-item-top">
                   {product.image ? (
                     <img
@@ -300,21 +302,22 @@ export function OrderPanel({
                   <div className="order-item-info">
                     <p className="order-item-name">{product.name}</p>
                     <p className="order-item-cat">
-                      {product.category} · {product.sku}
+                      {product.category}
+                      {size ? ` · ${size}` : ` · ${product.sku}`}
                     </p>
                   </div>
                 </div>
                 <div className="order-item-bottom">
                   <span className="order-item-price">
-                    {formatLKR(product.price * quantity)}
+                    {formatLKR(unitPrice * quantity)}
                   </span>
                   <div className="qty-stepper">
                     <button
                       type="button"
                       className="qty-btn"
-                      aria-label={`Decrease quantity of ${product.name}`}
+                      aria-label={`Decrease quantity of ${product.name}${size ? ` (${size})` : ""}`}
                       disabled={placing}
-                      onClick={() => onDecrement(product.id)}
+                      onClick={() => onDecrement(key)}
                     >
                       −
                     </button>
@@ -322,9 +325,9 @@ export function OrderPanel({
                     <button
                       type="button"
                       className="qty-btn qty-btn--plus"
-                      aria-label={`Increase quantity of ${product.name}`}
-                      disabled={placing || quantity >= product.stock}
-                      onClick={() => onIncrement(product)}
+                      aria-label={`Increase quantity of ${product.name}${size ? ` (${size})` : ""}`}
+                      disabled={placing || getTotalForProduct(product.id) >= product.stock}
+                      onClick={() => onIncrement(product, size)}
                     >
                       +
                     </button>
@@ -425,12 +428,13 @@ export function OrderPanel({
               </p>
             </div>
             <div className="receipt-items">
-              {items.map(({ product, quantity }) => (
-                <div className="receipt-row" key={product.id}>
+              {items.map(({ key, product, size, unitPrice, quantity }) => (
+                <div className="receipt-row" key={key}>
                   <span>
                     {quantity}× {product.name}
+                    {size ? ` (${size})` : ""}
                   </span>
-                  <span>{formatLKR(product.price * quantity)}</span>
+                  <span>{formatLKR(unitPrice * quantity)}</span>
                 </div>
               ))}
             </div>
