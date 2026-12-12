@@ -4,7 +4,7 @@
 
 The application opens directly on the **Products Management** CRUD workspace (with full search, filtering, pagination, inline validation, and stock monitoring) and also includes an interactive **Restaurant POS Order** view accessible from the sidebar.
 
-🔗 **[Live Demo on Vercel](https://your-vercel-url.vercel.app)**
+[![Live Demo](https://img.shields.io/badge/Live_Demo-LoxiPOS_on_Vercel-F97316?style=for-the-badge&logo=vercel&logoColor=white)](https://loxipos.vercel.app/)
 
 ---
 
