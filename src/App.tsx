@@ -26,8 +26,6 @@ export default function App() {
       <ProductsPage
         activeView={activeView}
         onSelectView={setActiveView}
-        theme={theme}
-        onToggleTheme={toggleTheme}
         cart={cart}
       />
     </div>
