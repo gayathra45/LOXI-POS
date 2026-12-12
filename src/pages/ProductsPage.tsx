@@ -150,6 +150,7 @@ export function ProductsPage({
             !error && (
               <PosOrderView
                 products={products.filtered}
+                catalog={products.catalog}
                 selectedCategory={filters.category}
                 loading={loading}
                 filtersActive={filtersActive}

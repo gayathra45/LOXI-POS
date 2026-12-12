@@ -7,15 +7,62 @@ import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { EmptyState } from "../ui/EmptyState";
 
-const CATEGORY_EMOJI: Record<string, string> = {
-  "": "🍽️",
-  Pizza: "🍕",
-  Burgers: "🍔",
-  "Hot Drinks": "☕",
-  "Cold Drinks": "🧋",
-  Desserts: "🍰",
-  Sides: "🍟",
-};
+function CategoryIcon({ category }: { category: string }) {
+  switch (category) {
+    case "Pizza":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 2L3 20l18-5L12 2z" />
+          <path d="M5.2 15.5c3.8-.5 7.5-1.5 11.1-3" />
+          <circle cx="11" cy="11" r="1" fill="currentColor" />
+          <circle cx="14.5" cy="14" r="1" fill="currentColor" />
+        </svg>
+      );
+    case "Burgers":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 11a8 8 0 0 1 16 0H4z" />
+          <path d="M3 15h18" />
+          <path d="M5 18h14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" />
+        </svg>
+      );
+    case "Hot Drinks":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-5z" />
+          <path d="M16 11h2a2.5 2.5 0 0 1 0 5h-2" />
+          <path d="M8 6c0-1.2 1-1.5 1-2.5M12 6c0-1.2 1-1.5 1-2.5" />
+        </svg>
+      );
+    case "Cold Drinks":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 8h12l-1.5 12a2 2 0 0 1-2 1.8H9.5a2 2 0 0 1-2-1.8L6 8z" />
+          <path d="M5 8h14M13 8l2-5h3" />
+        </svg>
+      );
+    case "Desserts":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 13l8-6 8 6v7H4v-7z" />
+          <path d="M4 16h16M12 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
+        </svg>
+      );
+    case "Sides":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 10h14l-1.5 10h-11L5 10z" />
+          <path d="M8 10V5M12 10V4M16 10V6" />
+        </svg>
+      );
+    default:
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 7V5M9 5h6" />
+        </svg>
+      );
+  }
+}
 
 interface FoodCardProps {
   product: Product;
@@ -143,6 +190,7 @@ function FoodCard({
 
 interface PosMenuProps {
   products: readonly Product[];
+  catalog: readonly Product[];
   selectedCategory: string;
   loading: boolean;
   filtersActive: boolean;
@@ -156,6 +204,7 @@ interface PosMenuProps {
 
 export function PosOrderView({
   products,
+  catalog,
   selectedCategory,
   loading,
   filtersActive,
@@ -168,26 +217,36 @@ export function PosOrderView({
 }: PosMenuProps) {
   const allCategories = ["", ...CATEGORIES];
   const orderedProducts = useMemo(() => sortByAvailability(products), [products]);
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    map.set("", catalog.length);
+    for (const p of catalog) {
+      map.set(p.category, (map.get(p.category) ?? 0) + 1);
+    }
+    return map;
+  }, [catalog]);
 
   return (
     <div className="pos-menu-col">
-      <div className="category-bar" role="tablist" aria-label="Menu categories">
+      <div className="category-strip" role="tablist" aria-label="Menu categories">
         {allCategories.map((cat) => {
           const label = cat === "" ? "All Menu" : cat;
           const active = selectedCategory === cat;
+          const count = counts.get(cat) ?? 0;
           return (
             <button
               key={label}
               type="button"
               role="tab"
               aria-selected={active}
-              className={`cat-pill${active ? " is-active" : ""}`}
+              className={`cat-tile${active ? " is-active" : ""}`}
               onClick={() => onSelectCategory(cat)}
             >
-              <span className="cat-icon" aria-hidden="true">
-                {CATEGORY_EMOJI[cat] ?? "🍴"}
+              <span className="cat-tile-icon" aria-hidden="true">
+                <CategoryIcon category={cat} />
               </span>
-              {label}
+              <span className="cat-tile-name">{label}</span>
+              <span className="cat-tile-count num">{count} items</span>
             </button>
           );
         })}
