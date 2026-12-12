@@ -19,7 +19,6 @@ export const PRODUCT_COLUMNS: readonly ProductColumn[] = [
   {
     key: "name",
     header: "Product",
-    className: "cell-strong",
     render: (p) => (
       <div className="product-cell">
         {p.image ? (
@@ -27,13 +26,37 @@ export const PRODUCT_COLUMNS: readonly ProductColumn[] = [
         ) : (
           <span className="product-thumb food-fallback" aria-hidden="true" />
         )}
-        <span>{p.name}</span>
+        <div className="product-cell-info">
+          <span className="product-cell-name">{p.name}</span>
+          {p.description && <span className="product-cell-desc">{p.description}</span>}
+        </div>
       </div>
     ),
   },
-  { key: "sku", header: "SKU", className: "is-mono", render: (p) => p.sku },
-  { key: "category", header: "Category", render: (p) => p.category },
-  { key: "price", header: "Price", numeric: true, render: (p) => formatLKR(p.price) },
+  {
+    key: "sku",
+    header: "SKU",
+    render: (p) => <span className="sku-pill num">{p.sku}</span>,
+  },
+  {
+    key: "category",
+    header: "Category",
+    render: (p) => <span className="cat-chip">{p.category}</span>,
+  },
+  {
+    key: "price",
+    header: "Price",
+    numeric: true,
+    className: "cell-price",
+    render: (p) => (
+      <div className="price-cell">
+        <span>{formatLKR(p.price)}</span>
+        {p.sizes && p.sizes.length > 0 && (
+          <span className="price-sizes-hint">{p.sizes.length} sizes</span>
+        )}
+      </div>
+    ),
+  },
   {
     key: "stock",
     header: "Stock",
@@ -44,7 +67,7 @@ export const PRODUCT_COLUMNS: readonly ProductColumn[] = [
         <span className="stock-cell">
           {level === "out" && <Badge tone="danger">Out of Stock</Badge>}
           {level === "low" && <Badge tone="warning">Low Stock</Badge>}
-          <span>{p.stock}</span>
+          <span className="stock-num">{p.stock}</span>
         </span>
       );
     },
@@ -65,11 +88,12 @@ const SKELETON_ROWS = 10;
 interface ProductTableProps {
   products: readonly Product[];
   loading: boolean;
+  onView: (product: Product) => void;
   onEdit: (product: Product) => void;
   onDelete: (product: Product) => void;
 }
 
-export function ProductTable({ products, loading, onEdit, onDelete }: ProductTableProps) {
+export function ProductTable({ products, loading, onView, onEdit, onDelete }: ProductTableProps) {
   return (
     <div className="table-wrap">
       <table className="table" aria-busy={loading}>
@@ -81,7 +105,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
               </th>
             ))}
             <th scope="col" className="cell-actions">
-              <span className="sr-only">Actions</span>
+              Actions
             </th>
           </tr>
         </thead>
@@ -95,7 +119,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
                     </td>
                   ))}
                   <td>
-                    <Skeleton width="3.5rem" />
+                    <Skeleton width="5.5rem" />
                   </td>
                 </tr>
               ))
@@ -104,6 +128,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
                   key={product.id}
                   product={product}
                   columns={PRODUCT_COLUMNS}
+                  onView={onView}
                   onEdit={onEdit}
                   onDelete={onDelete}
                 />
@@ -113,4 +138,3 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
     </div>
   );
 }
-

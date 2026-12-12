@@ -6,10 +6,12 @@ import { ProductFilters } from "../components/products/ProductFilters";
 import { ProductModal } from "../components/products/ProductModal";
 import { ProductTable } from "../components/products/ProductTable";
 import { StatsCards } from "../components/products/StatsCards";
+import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { Modal } from "../components/ui/Modal";
 import { Pagination } from "../components/ui/Pagination";
 import { Toast } from "../components/ui/Toast";
 import type { useCart } from "../hooks/useCart";
@@ -17,6 +19,7 @@ import { useProducts } from "../hooks/useProducts";
 import { useToast } from "../hooks/useToast";
 import type { PaymentMethod, Product, ProductInput } from "../types/product";
 import { formatLKR } from "../utils/format";
+import { getStockLevel } from "../utils/productUtils";
 
 type ModalState = { mode: "closed" } | { mode: "create" } | { mode: "edit"; product: Product };
 
@@ -32,6 +35,7 @@ export function ProductsPage({
   const products = useProducts();
   const toast = useToast();
   const [modal, setModal] = useState<ModalState>({ mode: "closed" });
+  const [viewing, setViewing] = useState<Product | null>(null);
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
@@ -211,6 +215,7 @@ export function ProductsPage({
                       <ProductTable
                         products={slice.items}
                         loading={loading}
+                        onView={setViewing}
                         onEdit={(product) => setModal({ mode: "edit", product })}
                         onDelete={setToDelete}
                       />
@@ -273,6 +278,93 @@ export function ProductsPage({
             <span className="num">{formatLKR(cart.summary.total)}</span>
           </button>
         </>
+      )}
+
+      {viewing && (
+        <Modal
+          title="Product Details"
+          onClose={() => setViewing(null)}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setViewing(null)}>
+                Close
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  const target = viewing;
+                  setViewing(null);
+                  setModal({ mode: "edit", product: target });
+                }}
+              >
+                Edit Product
+              </Button>
+            </>
+          }
+        >
+          <div className="detail-view">
+            <div className="detail-hero">
+              {viewing.image ? (
+                <img src={viewing.image} alt={viewing.name} />
+              ) : (
+                <div className="food-fallback" aria-hidden="true">
+                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M3 11h18M5 11a7 7 0 0 1 14 0M12 4v2M4 15h16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />
+                  </svg>
+                </div>
+              )}
+              <div className="detail-hero-badges">
+                <span className="food-sku-tag">{viewing.sku}</span>
+                <Badge tone={viewing.status === "Active" ? "success" : "neutral"} dot>
+                  {viewing.status}
+                </Badge>
+              </div>
+            </div>
+
+            <div className="detail-head">
+              <div>
+                <h3>{viewing.name}</h3>
+                <span className="cat-chip">{viewing.category}</span>
+              </div>
+              <strong className="detail-price num">{formatLKR(viewing.price)}</strong>
+            </div>
+
+            {viewing.description && <p className="detail-desc">{viewing.description}</p>}
+
+            <div className="detail-grid">
+              <div className="detail-stat">
+                <span className="detail-stat-label">SKU</span>
+                <strong className="num">{viewing.sku}</strong>
+              </div>
+              <div className="detail-stat">
+                <span className="detail-stat-label">Stock Level</span>
+                <div className="detail-stock-val">
+                  <strong className="num">{viewing.stock} units</strong>
+                  {getStockLevel(viewing.stock) === "out" && (
+                    <Badge tone="danger">Out of Stock</Badge>
+                  )}
+                  {getStockLevel(viewing.stock) === "low" && (
+                    <Badge tone="warning">Low Stock</Badge>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {viewing.sizes && viewing.sizes.length > 0 && (
+              <div className="detail-sizes">
+                <span className="detail-stat-label">Available Sizes</span>
+                <div className="detail-size-cards">
+                  {viewing.sizes.map((s) => (
+                    <div className="detail-size-card" key={s.size}>
+                      <span>{s.size}</span>
+                      <strong className="num">{formatLKR(s.price)}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </Modal>
       )}
 
       {modal.mode !== "closed" && (
