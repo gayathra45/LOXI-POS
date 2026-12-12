@@ -481,9 +481,9 @@
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   box-shadow: var(--shadow-md);
-  max-height: calc(100vh - 6.5rem);
+  max-height: calc(100vh - 6.25rem);
 }
 
 .order-meta-bar {
@@ -687,11 +687,11 @@
 .order-list {
   flex: 1 1 auto;
   overflow-y: auto;
+  scrollbar-width: thin;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  min-height: 10rem;
-  max-height: 22rem;
+  gap: var(--space-2);
+  min-height: 4.5rem;
   padding-right: 2px;
 }
 
@@ -702,7 +702,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-5) var(--space-4);
   text-align: center;
   color: var(--color-text-muted);
   border: 1px dashed var(--color-border-strong);
@@ -892,9 +892,10 @@
 }
 
 .order-totals {
+  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.35rem;
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
   font-size: var(--text-sm);
@@ -915,6 +916,7 @@
 }
 
 .order-actions {
+  flex: none;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
