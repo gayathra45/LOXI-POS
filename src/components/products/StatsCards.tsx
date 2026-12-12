@@ -12,14 +12,40 @@ interface StatConfig {
   key: StatFilterKey;
   label: string;
   tone: "primary" | "success" | "warning";
-  icon: string;
 }
 
 const STAT_CARDS: StatConfig[] = [
-  { key: "total", label: "Total Products", tone: "primary", icon: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8" },
-  { key: "active", label: "Active Products", tone: "success", icon: "M20 6L9 17l-5-5" },
-  { key: "lowStock", label: "Low Stock", tone: "warning", icon: "M12 3l10 18H2L12 3zM12 10v4M12 17.5v.01" },
+  { key: "total", label: "Total Products", tone: "primary" },
+  { key: "active", label: "Active Products", tone: "success" },
+  { key: "lowStock", label: "Low Stock", tone: "warning" },
 ];
+
+function StatIcon({ type }: { type: StatFilterKey }) {
+  if (type === "total") {
+    return (
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z" />
+        <path d="M3 12l9 4.5 9-4.5" />
+        <path d="M3 16.5L12 21l9-4.5" />
+      </svg>
+    );
+  }
+  if (type === "active") {
+    return (
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8.5 12.2l2.4 2.4 4.8-5" />
+      </svg>
+    );
+  }
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M10.3 3.9L2.8 17a2 2 0 0 0 1.7 3h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <path d="M12 9v4.2" />
+      <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
 
 export function StatsCards({ stats, activeKey, onSelect }: StatsCardsProps) {
   return (
@@ -34,15 +60,13 @@ export function StatsCards({ stats, activeKey, onSelect }: StatsCardsProps) {
             aria-pressed={isSelected}
             onClick={() => onSelect(card.key)}
           >
-            <span className={`stat-icon stat-icon--${card.tone}`} aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d={card.icon} />
-              </svg>
-            </span>
             <div className="stat-meta">
               <p className="stat-label">{card.label}</p>
               <p className="stat-value">{stats[card.key]}</p>
             </div>
+            <span className={`stat-icon stat-icon--${card.tone}`} aria-hidden="true">
+              <StatIcon type={card.key} />
+            </span>
           </button>
         );
       })}
