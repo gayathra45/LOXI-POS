@@ -380,11 +380,6 @@ button {
   white-space: nowrap;
 }
 
-.profile-chevron {
-  color: var(--color-text-muted);
-  flex: none;
-}
-
 .main {
   flex: 1;
   min-width: 0;

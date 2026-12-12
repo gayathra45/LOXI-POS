@@ -137,9 +137,6 @@ export function ProductsPage({
                 <p className="profile-name">LoxiPOS Kitchen</p>
                 <p className="profile-sub">Cashier #01</p>
               </div>
-              <svg className="profile-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
             </div>
           </div>
         </header>
