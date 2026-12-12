@@ -5,7 +5,6 @@ import { Button } from "../ui/Button";
 interface ProductFiltersProps {
   filters: ProductFilterState;
   active: boolean;
-  onSearchChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
   onStatusChange: (value: "" | ProductStatus) => void;
   onClear: () => void;
@@ -14,29 +13,12 @@ interface ProductFiltersProps {
 export function ProductFilters({
   filters,
   active,
-  onSearchChange,
   onCategoryChange,
   onStatusChange,
   onClear,
 }: ProductFiltersProps) {
   return (
-    <div className="filters" role="search">
-      <div className="search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M21 21l-4.3-4.3" />
-        </svg>
-        <input
-          id="product-search"
-          name="search"
-          className="input"
-          type="search"
-          aria-label="Search products by name or SKU"
-          placeholder="Search by name or SKU"
-          value={filters.search}
-          onChange={(e) => onSearchChange(e.target.value)}
-        />
-      </div>
+    <div className="filters" role="search" aria-label="Filter products">
       <select
         id="product-category"
         name="category"
@@ -72,4 +54,3 @@ export function ProductFilters({
     </div>
   );
 }
-

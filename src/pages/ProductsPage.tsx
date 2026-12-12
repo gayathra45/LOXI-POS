@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { PageHeader } from "../components/layout/PageHeader";
 import type { ActiveView } from "../components/layout/Sidebar";
 import { OrderPanel } from "../components/pos/OrderPanel";
 import { PosOrderView } from "../components/pos/PosOrderView";
@@ -23,13 +22,11 @@ type ModalState = { mode: "closed" } | { mode: "create" } | { mode: "edit"; prod
 
 interface ProductsPageProps {
   activeView: ActiveView;
-  onSelectView: (view: ActiveView) => void;
   cart: ReturnType<typeof useCart>;
 }
 
 export function ProductsPage({
   activeView,
-  onSelectView,
   cart,
 }: ProductsPageProps) {
   const products = useProducts();
@@ -109,8 +106,14 @@ export function ProductsPage({
               LP
             </span>
             <div className="profile-meta">
-              <p className="profile-name">LoxiPOS Kitchen</p>
-              <p className="profile-sub">Cashier #01 · Colombo</p>
+              <p className="profile-name">
+                {activeView === "pos" ? "LoxiPOS Kitchen" : "Menu & Products"}
+              </p>
+              <p className="profile-sub">
+                {activeView === "pos"
+                  ? "Cashier #01 · Colombo"
+                  : "Manage dishes, LKR pricing & stock"}
+              </p>
             </div>
           </div>
 
@@ -126,7 +129,7 @@ export function ProductsPage({
                 className="input"
                 type="search"
                 aria-label="Search menu items by name or SKU"
-                placeholder="Search dish by name or SKU..."
+                placeholder="Search by name or SKU..."
                 value={filters.search}
                 onChange={(e) => products.setSearch(e.target.value)}
               />
@@ -134,26 +137,19 @@ export function ProductsPage({
           </div>
 
           <div className="topbar-actions">
-            <div className="mode-tabs" role="tablist" aria-label="Workspace view">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === "pos"}
-                className={`mode-tab${activeView === "pos" ? " is-active" : ""}`}
-                onClick={() => onSelectView("pos")}
-              >
-                POS Order
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeView === "products"}
-                className={`mode-tab${activeView === "products" ? " is-active" : ""}`}
-                onClick={() => onSelectView("products")}
-              >
-                Products
-              </button>
-            </div>
+            {activeView === "products" ? (
+              <Button variant="primary" onClick={() => setModal({ mode: "create" })}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                Add Product
+              </Button>
+            ) : (
+              <span className="status-pill" aria-label="Register online">
+                <span className="status-dot" aria-hidden="true" />
+                Register Live
+              </span>
+            )}
           </div>
         </header>
 
@@ -177,25 +173,11 @@ export function ProductsPage({
             )
           ) : (
             <>
-              <PageHeader
-                title="Menu & Products"
-                subtitle="Manage dishes, LKR pricing, stock levels, and availability."
-                actions={
-                  <Button variant="primary" onClick={() => setModal({ mode: "create" })}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                    Add Product
-                  </Button>
-                }
-              />
-
               <StatsCards stats={products.stats} />
 
               <ProductFilters
                 filters={filters}
                 active={filtersActive}
-                onSearchChange={products.setSearch}
                 onCategoryChange={products.setCategory}
                 onStatusChange={products.setStatus}
                 onClear={products.clearFilters}

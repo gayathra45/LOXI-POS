@@ -25,7 +25,6 @@ export default function App() {
       />
       <ProductsPage
         activeView={activeView}
-        onSelectView={setActiveView}
         cart={cart}
       />
     </div>
