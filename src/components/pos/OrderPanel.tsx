@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { Voucher } from "../../hooks/useCart";
 import type { CartItem, OrderType, Product, ProductSize } from "../../types/product";
 import { formatLKR } from "../../utils/format";
 import { Button } from "../ui/Button";
@@ -35,9 +36,12 @@ interface OrderPanelProps {
   orderType: OrderType;
   tableNo: string;
   discountRate: number;
+  appliedVoucher: Voucher | null;
   summary: {
     count: number;
     subtotal: number;
+    manualDiscount: number;
+    voucherDiscount: number;
     discount: number;
     tax: number;
     total: number;
@@ -48,6 +52,8 @@ interface OrderPanelProps {
   onOrderTypeChange: (type: OrderType) => void;
   onTableNoChange: (value: string) => void;
   onDiscountChange: (rate: number) => void;
+  onApplyVoucher: (code: string) => { ok: true; voucher: Voucher } | { ok: false; error: string };
+  onRemoveVoucher: () => void;
   getTotalForProduct: (productId: number) => number;
   onIncrement: (product: Product, size?: ProductSize) => void;
   onDecrement: (key: string) => void;
@@ -61,6 +67,7 @@ export function OrderPanel({
   orderType,
   tableNo,
   discountRate,
+  appliedVoucher,
   summary,
   mobileOpen,
   placing,
@@ -68,6 +75,8 @@ export function OrderPanel({
   onOrderTypeChange,
   onTableNoChange,
   onDiscountChange,
+  onApplyVoucher,
+  onRemoveVoucher,
   getTotalForProduct,
   onIncrement,
   onDecrement,
@@ -79,6 +88,8 @@ export function OrderPanel({
   const [discountOpen, setDiscountOpen] = useState(false);
   const [isCustomDiscount, setIsCustomDiscount] = useState(false);
   const [customDiscountText, setCustomDiscountText] = useState("");
+  const [voucherInput, setVoucherInput] = useState("");
+  const [voucherError, setVoucherError] = useState<string | null>(null);
   const [isCustomTable, setIsCustomTable] = useState(
     () => !(PRESET_TABLES as readonly string[]).includes(tableNo),
   );
@@ -104,6 +115,8 @@ export function OrderPanel({
       setIsCustomDiscount(false);
       setCustomDiscountText("");
       setDiscountOpen(false);
+      setVoucherInput("");
+      setVoucherError(null);
     }
   }, [items.length]);
 
@@ -158,6 +171,18 @@ export function OrderPanel({
   };
 
   const discountPctLabel = `${Math.round(discountRate * 100)}%`;
+
+  const handleVoucherSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (empty || placing) return;
+    const res = onApplyVoucher(voucherInput);
+    if (res.ok) {
+      setVoucherInput("");
+      setVoucherError(null);
+    } else {
+      setVoucherError(res.error);
+    }
+  };
 
   const handleTableSelect = (value: string) => {
     setDropdownOpen(false);
@@ -402,6 +427,58 @@ export function OrderPanel({
         </div>
 
         <div className="order-totals">
+          <div className="voucher-section">
+            {appliedVoucher ? (
+              <div className="voucher-applied">
+                <div className="voucher-applied-info">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                    <circle cx="7" cy="7" r="1.2" />
+                  </svg>
+                  <span className="voucher-code">{appliedVoucher.code}</span>
+                  <span className="voucher-label">{appliedVoucher.label}</span>
+                </div>
+                <button
+                  type="button"
+                  className="voucher-remove"
+                  aria-label={`Remove voucher ${appliedVoucher.code}`}
+                  disabled={placing}
+                  onClick={onRemoveVoucher}
+                >
+                  ×
+                </button>
+              </div>
+            ) : (
+              <form className="voucher-form" onSubmit={handleVoucherSubmit} noValidate>
+                <input
+                  id="order-voucher-code"
+                  name="voucherCode"
+                  className="input voucher-input"
+                  type="text"
+                  autoComplete="off"
+                  aria-label="Voucher code"
+                  aria-invalid={voucherError ? true : undefined}
+                  placeholder="Voucher code (e.g. LOXI10)"
+                  value={voucherInput}
+                  disabled={empty || placing}
+                  onChange={(e) => {
+                    setVoucherInput(e.target.value);
+                    if (voucherError) setVoucherError(null);
+                  }}
+                />
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  small
+                  disabled={empty || placing || voucherInput.trim() === ""}
+                >
+                  Apply
+                </Button>
+              </form>
+            )}
+            {voucherError && <p className="field-error">{voucherError}</p>}
+          </div>
+
           <div className="discount-block" ref={discountRef}>
             <div className="discount-row">
               <span className="total-line">Discount</span>
@@ -519,10 +596,18 @@ export function OrderPanel({
             <span>Tax (5%)</span>
             <span>{formatLKR(summary.tax)}</span>
           </div>
-          <div className="total-line">
-            <span>Discount{discountRate > 0 ? ` (${discountPctLabel})` : ""}</span>
-            <span>−{formatLKR(summary.discount)}</span>
-          </div>
+          {summary.manualDiscount > 0 || !appliedVoucher ? (
+            <div className="total-line">
+              <span>Discount{discountRate > 0 ? ` (${discountPctLabel})` : ""}</span>
+              <span>−{formatLKR(summary.manualDiscount)}</span>
+            </div>
+          ) : null}
+          {appliedVoucher && (
+            <div className="total-line total-line--voucher">
+              <span>Voucher ({appliedVoucher.code})</span>
+              <span>−{formatLKR(summary.voucherDiscount)}</span>
+            </div>
+          )}
           <div className="total-line total-line--grand">
             <span>Total</span>
             <span>{formatLKR(summary.total)}</span>
@@ -606,6 +691,12 @@ export function OrderPanel({
                 <span>Discount</span>
                 <span>−{formatLKR(summary.discount)}</span>
               </div>
+              {appliedVoucher && (
+                <div className="total-line">
+                  <span>Applied Voucher</span>
+                  <span>{appliedVoucher.code} ({appliedVoucher.label})</span>
+                </div>
+              )}
               <div className="total-line total-line--grand">
                 <span>Total</span>
                 <span>{formatLKR(summary.total)}</span>

@@ -3,6 +3,21 @@ import type { CartItem, OrderType, Product, ProductSize } from "../types/product
 
 const TAX_RATE = 0.05;
 
+export interface Voucher {
+  code: string;
+  label: string;
+  kind: "percent" | "flat";
+  value: number;
+}
+
+export const VOUCHERS: readonly Voucher[] = [
+  { code: "LOXI10", label: "10% off", kind: "percent", value: 0.1 },
+  { code: "WELCOME15", label: "15% off", kind: "percent", value: 0.15 },
+  { code: "LOXI20", label: "20% off", kind: "percent", value: 0.2 },
+  { code: "VIP25", label: "25% off", kind: "percent", value: 0.25 },
+  { code: "FLAT500", label: "LKR 500 off", kind: "flat", value: 500 },
+];
+
 export function makeCartKey(productId: number, size?: ProductSize): string {
   return `${productId}:${size ?? "std"}`;
 }
@@ -20,6 +35,7 @@ export function useCart() {
   const [orderType, setOrderType] = useState<OrderType>("Take away");
   const [tableNo, setTableNo] = useState("Table 04");
   const [discountRate, setDiscountRate] = useState(0);
+  const [appliedVoucher, setAppliedVoucher] = useState<Voucher | null>(null);
   const [orderSeq, setOrderSeq] = useState(1001);
 
   const orderId = `#ORD-${orderSeq}`;
@@ -56,14 +72,33 @@ export function useCart() {
     setItems((prev) => prev.filter((i) => i.key !== key));
   }, []);
 
+  const applyVoucher = useCallback((rawCode: string): { ok: true; voucher: Voucher } | { ok: false; error: string } => {
+    const normalized = rawCode.trim().toUpperCase();
+    if (!normalized) {
+      return { ok: false, error: "Enter a voucher code" };
+    }
+    const found = VOUCHERS.find((v) => v.code === normalized);
+    if (!found) {
+      return { ok: false, error: "Invalid code. Try LOXI10, WELCOME15, LOXI20, VIP25, or FLAT500" };
+    }
+    setAppliedVoucher(found);
+    return { ok: true, voucher: found };
+  }, []);
+
+  const removeVoucher = useCallback(() => {
+    setAppliedVoucher(null);
+  }, []);
+
   const clearCart = useCallback(() => {
     setItems([]);
     setDiscountRate(0);
+    setAppliedVoucher(null);
   }, []);
 
   const completeOrder = useCallback(() => {
     setItems([]);
     setDiscountRate(0);
+    setAppliedVoucher(null);
     setOrderSeq((n) => n + 1);
   }, []);
 
@@ -94,11 +129,19 @@ export function useCart() {
   const summary = useMemo(() => {
     const count = items.reduce((sum, i) => sum + i.quantity, 0);
     const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
-    const discount = subtotal * discountRate;
-    const tax = (subtotal - discount) * TAX_RATE;
-    const total = subtotal - discount + tax;
-    return { count, subtotal, discount, tax, total };
-  }, [items, discountRate]);
+    const manualDiscount = subtotal * discountRate;
+    const afterManual = Math.max(0, subtotal - manualDiscount);
+    const voucherDiscount = appliedVoucher
+      ? appliedVoucher.kind === "percent"
+        ? afterManual * appliedVoucher.value
+        : Math.min(afterManual, appliedVoucher.value)
+      : 0;
+    const discount = manualDiscount + voucherDiscount;
+    const taxable = Math.max(0, subtotal - discount);
+    const tax = taxable * TAX_RATE;
+    const total = taxable + tax;
+    return { count, subtotal, manualDiscount, voucherDiscount, discount, tax, total };
+  }, [items, discountRate, appliedVoucher]);
 
   const getQuantity = useCallback(
     (productId: number, size?: ProductSize) =>
@@ -123,6 +166,9 @@ export function useCart() {
     setTableNo,
     discountRate,
     setDiscountRate,
+    appliedVoucher,
+    applyVoucher,
+    removeVoucher,
     summary,
     addItem,
     decrementItem,
